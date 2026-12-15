@@ -1,8 +1,18 @@
 # 🧁 Giandora Inventario
 
-App para Android para registrar los pasteles que quedan al final del día (vitrina y refrigerador), revisar caducidades y enviar el cierre al proveedor.
+App para registrar los bizcochos que quedan al final del día (vitrina y refrigerador), revisar caducidades, enviar el cierre al proveedor y llenar la calculadora de Excel.
 
-## Descargar
+## Versión web compartida (Android, iPhone y PC)
+
+👉 **https://vyxenxoficial.github.io/giandora-app/**
+
+- Se entra con tu nombre y la contraseña de la tienda. Todos ven el mismo inventario al momento.
+- **Android (Chrome):** toca **Instalar** cuando aparezca, o menú ⋮ → *Instalar app*.
+- **iPhone (Safari):** botón **Compartir** → **Agregar a inicio**.
+- **PC:** ábrela en el navegador; en **Cierre** usa *Copiar para la calculadora* y pega en la celda **C4** del Excel.
+- Los datos se guardan en la nube (Firebase), protegidos con la contraseña de la tienda. Este repositorio solo tiene el código de la app, no los datos.
+
+## APK para Android (versión anterior, solo en el teléfono)
 
 👉 **[Descargar la última versión (APK)](https://github.com/VyxenXOficial/giandora-app/releases/latest/download/Giandora-Inventario.apk)**
 
@@ -25,4 +35,4 @@ Descarga e instala la versión nueva con el mismo enlace. Se instala encima de l
 - Android 6.0 o más reciente.
 - No funciona en iPhone (iOS).
 
-> Los datos (inventario e historial) se guardan solo en el teléfono. Si desinstalas la app, se borran.
+> En la APK los datos se guardan solo en el teléfono. Si desinstalas la app, se borran. La versión web no tiene este problema.

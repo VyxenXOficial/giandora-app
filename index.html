@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#4a2418">
+<title>Giandora · Inventario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Giandora">
+<style>
+  :root{
+    --brand:#4a2418; --brand-2:#7a3e2a; --cream:#fbf6f1; --card:#ffffff;
+    --ink:#2a1a14; --muted:#8a776d; --line:#eee3da;
+    --red:#d64541; --red-bg:#fdecea; --amber:#e08a00; --amber-bg:#fff4e0;
+    --green:#2e9d5b; --green-bg:#e7f6ed; --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;
+    padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+  header h1{margin:0;font-size:20px;letter-spacing:.5px}
+  header small{opacity:.75;font-size:13px}
+  main{padding:14px 14px calc(150px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+  .view{display:none}.view.on{display:block}
+
+  /* resumen */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stat{border-radius:var(--radius);padding:12px 10px;text-align:center;border:2px solid transparent}
+  .stat b{display:block;font-size:28px;line-height:1.1}
+  .stat span{font-size:12px;font-weight:600}
+  .stat.r{background:var(--red-bg);color:var(--red)}
+  .stat.a{background:var(--amber-bg);color:var(--amber)}
+  .stat.g{background:var(--green-bg);color:var(--green)}
+  .stat.sel{border-color:currentColor}
+
+  .section-t{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.6px;margin:18px 4px 8px}
+  .empty{text-align:center;color:var(--muted);padding:40px 20px}
+  .empty .big{font-size:48px}
+
+  /* lote */
+  .lot{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--radius);
+    padding:12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(74,36,24,.08);border-left:6px solid var(--green)}
+  .lot.r{border-left-color:var(--red)} .lot.a{border-left-color:var(--amber)}
+  .lot .info{flex:1;min-width:0}
+  .lot .name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lot .meta{font-size:13px;color:var(--muted);margin-top:3px}
+  .lot .meta .when{font-weight:700}
+  .lot.r .when{color:var(--red)} .lot.a .when{color:var(--amber)} .lot .when{color:var(--green)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;
+    background:#f3ebe4;color:var(--brand-2);margin-left:6px;vertical-align:middle}
+  .qty{display:flex;align-items:center;gap:4px}
+  .qty button{width:40px;height:40px;border-radius:12px;background:#f3ebe4;font-size:22px;font-weight:700;color:var(--brand)}
+  .qty b{min-width:34px;text-align:center;font-size:20px}
+
+  /* tab bar */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;
+    color:var(--muted);padding:6px 0;font-weight:600}
+  nav button .ic{font-size:22px}
+  nav button.on{color:var(--brand)}
+  nav .add{flex:0 0 auto;width:64px;height:64px;margin-top:-30px;border-radius:50%;background:var(--brand);
+    color:#fff;font-size:34px;box-shadow:0 6px 16px rgba(74,36,24,.35);display:flex;align-items:center;justify-content:center}
+
+  /* catálogo */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .cake{background:var(--card);border-radius:var(--radius);padding:14px 12px;text-align:left;
+    box-shadow:0 1px 3px rgba(74,36,24,.08);display:flex;gap:10px;align-items:center;min-height:72px}
+  .dot{width:40px;height:40px;border-radius:12px;flex:0 0 40px;display:flex;align-items:center;
+    justify-content:center;font-weight:800;color:#fff;font-size:15px}
+  .cake .n{font-weight:700;font-size:14px;line-height:1.2}
+  .cake .d{font-size:12px;color:var(--muted);margin-top:2px}
+  .cake{position:relative}
+  .dot img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+  .dot.ph{overflow:hidden;background:#eee}
+  .ribbon{position:absolute;top:-7px;right:6px;background:linear-gradient(90deg,#e8590c,#f59f00);color:#fff;font-size:10px;font-weight:800;
+    padding:3px 8px;border-radius:99px;letter-spacing:.3px;box-shadow:0 2px 6px rgba(232,89,12,.35)}
+  .cake.season{border:2px solid #f59f00;background:#fffaf0}
+  .cake.ended{opacity:.55}
+  .addseason{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:16px;margin-bottom:6px;
+    border:2px dashed #f59f00;background:#fff8ec;color:#b35c00;font-weight:800;font-size:16px}
+  .photo{display:flex;gap:12px;align-items:center}
+  .photo .prev{width:96px;height:96px;border-radius:18px;background:#f3ebe4;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;flex:0 0 96px}
+  .photo .prev img{width:100%;height:100%;object-fit:cover}
+  .photo .pb{display:grid;gap:8px;flex:1}
+  .photo label{display:block;text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px;font-weight:700;font-size:14px}
+  .photo input{display:none}
+  .inp{width:100%;font:inherit;font-size:17px;padding:14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+  .inp:focus{outline:none;border-color:var(--brand)}
+  .chips.multi button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  /* hoja inferior */
+  .scrim{position:fixed;inset:0;background:rgba(30,15,10,.45);z-index:20;display:none}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--cream);
+    border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;transform:translateY(100%);
+    transition:transform .22s ease;padding:8px 18px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+  .sheet.on{transform:none}.scrim.on{display:block}
+  .grab{width:44px;height:5px;border-radius:9px;background:#d9cbc0;margin:4px auto 12px}
+  .sheet h2{margin:0 0 4px;font-size:22px}
+  .sheet .desc{color:var(--muted);font-size:14px;margin-bottom:6px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#f3ebe4;color:var(--brand-2)}
+  .tag.warn{background:var(--red-bg);color:var(--red)}
+  .lbl{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+  .seg button{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 4px;font-weight:700;font-size:16px}
+  .seg button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips button{background:#fff;border:2px solid var(--line);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
+  .chips button.on{border-color:var(--brand);color:var(--brand);background:#f6ece5}
+  .bigqty{display:flex;align-items:center;justify-content:center;gap:18px}
+  .bigqty button{width:64px;height:64px;border-radius:18px;background:#fff;border:2px solid var(--line);font-size:32px;font-weight:700;color:var(--brand)}
+  .bigqty b{font-size:46px;min-width:80px;text-align:center}
+  .expbox{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:8px;border:2px solid var(--line)}
+  .expbox button.step{width:48px;height:48px;border-radius:12px;background:#f3ebe4;font-size:24px;font-weight:700;color:var(--brand)}
+  .expbox .mid{flex:1;text-align:center;position:relative}
+  .expbox .mid b{display:block;font-size:24px}
+  .expbox .mid b small{font-size:14px;font-weight:600;color:var(--muted)}
+  .rowcard{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px}
+  .rowcard .expbox{border:0;padding:0}
+  .rowcard .rm{position:absolute;top:-10px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:800;z-index:1}
+  .qline{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:0 4px}
+  .qline span{font-weight:700;color:var(--muted);font-size:14px}
+  .btn.addrow{margin-top:0;border-style:dashed}
+  .expbox .mid span{font-size:13px;font-weight:700}
+  .expbox input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+  .btn{display:block;width:100%;border-radius:16px;padding:16px;font-weight:800;font-size:17px;margin-top:18px;
+    background:var(--brand);color:#fff;text-align:center}
+  .btn.sec{background:#fff;color:var(--brand);border:2px solid var(--brand);margin-top:10px}
+  .btn.danger{background:#fff;color:var(--red);border:2px solid var(--red-bg);margin-top:10px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row2 .btn{margin-top:10px}
+
+  /* reporte */
+  .card{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(74,36,24,.08);margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--muted);font-size:12px;font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line)}
+  td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  td.n{text-align:right;font-weight:700}
+  pre.msg{white-space:pre-wrap;font-family:inherit;font-size:14px;margin:0;background:#f7f1ec;border-radius:12px;padding:12px}
+  .hist{background:#fff;border-radius:var(--radius);padding:14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(74,36,24,.08)}
+  .hist .top{display:flex;justify-content:space-between;align-items:center}
+  .hist .top b{font-size:16px}
+  .hist .sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .hist .body{display:none;margin-top:10px}.hist.open .body{display:block}
+
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+    padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:40;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+
+<style>
+  /* ubicación */
+  .locseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#efe4da;padding:4px;border-radius:14px;margin-bottom:12px}
+  .locseg button{padding:10px 4px;border-radius:11px;font-weight:700;font-size:14px;color:var(--brand-2)}
+  .locseg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(74,36,24,.15)}
+  .pickloc{display:grid;gap:14px;margin-top:6px}
+  .pickloc button{background:#fff;border-radius:22px;padding:34px 16px;box-shadow:0 2px 8px rgba(74,36,24,.10);
+    border:3px solid transparent;display:flex;align-items:center;gap:18px;text-align:left}
+  .pickloc button:active{border-color:var(--brand)}
+  .pickloc .em{font-size:54px;line-height:1}
+  .pickloc b{display:block;font-size:26px}
+  .pickloc span{color:var(--muted);font-size:14px}
+  .addbar{display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:#fff;
+    border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+  .addbar button{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700}
+  .pill.loc{background:#e8eef7;color:#2f5689}
+  .pill.loc.vit{background:#f6ece5;color:var(--brand-2)}
+  .lot .info{cursor:pointer}
+  .lot .edit{font-size:12px;color:var(--muted);margin-left:6px}
+
+  /* hoja: cabecera con X */
+  .sheet{padding-top:0}
+  .shead{position:sticky;top:0;z-index:2;background:var(--cream);padding:8px 0 6px;margin:0 -18px 6px;touch-action:none}
+  .shead .grab{margin:2px auto 0}
+  .shead .x{position:absolute;right:12px;top:8px;width:42px;height:42px;border-radius:50%;background:#efe4da;
+    font-size:20px;font-weight:800;color:var(--brand)}
+  .sheet h2{padding-right:40px}
+
+  /* editar */
+  .bigsell{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:18px;padding:18px;
+    background:var(--green);color:#fff;font-weight:800;font-size:19px;margin-top:6px}
+  .box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:6px}
+  .box .qline{margin-top:0}
+  .now{font-size:15px;margin:6px 0 2px}
+  .now b{font-size:28px}
+
+  /* mantener presionado */
+  .hold{position:relative;overflow:hidden;width:100%;border-radius:20px;padding:26px 10px;background:var(--red);
+    color:#fff;font-weight:800;font-size:20px;margin-top:14px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .hold i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*1%);background:rgba(0,0,0,.28)}
+  .hold.green{background:var(--green)}
+  .holdc{display:flex;flex-direction:column;align-items:center;justify-content:center;width:200px;height:200px;margin:18px auto 6px;
+    border-radius:50%;color:#fff;font-weight:800;font-size:22px;line-height:1.15;user-select:none;-webkit-user-select:none;touch-action:none;
+    background:conic-gradient(#155a32 calc(var(--p,0)*1%), var(--green) 0);box-shadow:0 8px 22px rgba(46,157,91,.4);border:6px solid #fff;outline:3px solid var(--green)}
+  .holdc .em{font-size:40px;margin-bottom:4px}
+  .holdc small{font-size:13px;font-weight:600;opacity:.95;margin-top:6px}
+  .hint{text-align:center;color:var(--muted);font-size:13px}
+  .savecard{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border-radius:14px;
+    padding:12px 14px;margin-bottom:12px;background:#fff;color:var(--ink);border:2px solid var(--green)}
+  .savecard b{display:block;font-size:15px;color:var(--green)}
+  .savecard span{font-size:12px;color:var(--muted)}
+  .savecard .go{flex:0 0 auto;background:var(--green);color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:8px 14px}
+  .savecard.done{border-color:var(--line);background:#fbfdfb}
+  .savecard.done b{color:var(--muted)}
+  .savecard.done .go{background:#eef3ef;color:var(--green)}
+  .edited{background:#fff6e5;border-left:4px solid #f59f00;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+  .edited b{color:#b35c00}
+  .hist .edtag{font-size:11px;font-weight:800;background:#fff0db;color:#b35c00;border-radius:99px;padding:2px 8px;margin-left:6px}
+  .hold.orange{background:#e8890c;padding:16px 10px;font-size:16px}
+  .elot{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+  .elot.gone{opacity:.45}
+  .elot .t{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:6px}
+  textarea.inp{min-height:80px;resize:vertical}
+  .notice{border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px;margin:8px 0}
+  .notice.ok{background:var(--green-bg);color:var(--green)} .notice.warn{background:var(--amber-bg);color:#a06000}
+  .dates{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .dch{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+  .dch.r{background:var(--red-bg);color:var(--red)} .dch.a{background:var(--amber-bg);color:#a06000} .dch.g{background:var(--green-bg);color:var(--green)}
+  .btn.ghost{background:none;color:var(--muted);border:0;font-weight:600;font-size:15px;padding:10px;margin-top:4px;text-decoration:underline}
+  .hold span{position:relative}
+  .hold small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:4px}
+
+  .loc-t{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;margin:4px 0 6px}
+  .grid.off .cake{opacity:.55}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .me{background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .me i{width:9px;height:9px;border-radius:50%;background:#7bd88f;display:inline-block}
+  .me.off i{background:#f2b84b} .me.wait i{background:#9fc6ff}
+  .by{color:var(--muted);font-size:12px}
+  .login{position:fixed;inset:0;z-index:50;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  .login.hide{display:none}
+  .login img{width:110px;height:110px;border-radius:26px}
+  .login h1{margin:8px 0 2px;color:var(--brand);font-size:22px;letter-spacing:.5px}
+  .login p{color:var(--muted);margin:0 0 18px}
+  .login form{width:100%;max-width:340px}
+  .login .inp{text-align:center;font-size:18px;margin-bottom:10px}
+  .login .err{color:var(--red);font-weight:700;min-height:22px;margin-top:8px}
+  .install{background:#fff;border:2px dashed var(--brand-2);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:center}
+  .install b{color:var(--brand)} .install button{margin-left:auto;font-weight:800;color:var(--brand-2)}
+  .xl ol{padding-left:22px;margin:6px 0} .xl li{margin:4px 0}
+  .xl .warnbox{background:var(--amber-bg);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+  tr.sz td{background:#faf5f0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:5px 4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div><h1>PASTELERÍA GIANDORA</h1><small id="hdrDate"></small></div>
+  <button class="me wait" id="meBtn"><i></i><span id="meName">Conectando…</span></button>
+</header>
+
+<div class="login" id="login">
+  <img src="icons/icon-192.png" alt="">
+  <h1>GIANDORA</h1>
+  <p>Inventario compartido de la tienda</p>
+  <form id="loginForm" autocomplete="on">
+    <input class="inp" id="lgName" placeholder="Tu nombre" maxlength="20" autocomplete="nickname" required>
+    <input class="inp" id="lgPass" type="password" placeholder="Contraseña de la tienda" autocomplete="current-password" required>
+    <button class="btn" id="lgBtn" type="submit">Entrar</button>
+    <div class="err" id="lgErr"></div>
+  </form>
+</div>
+
+<main>
+  <section class="view on" id="v-inv">
+    <div id="installBox"></div>
+    <div class="locseg" id="invLoc"></div>
+    <div class="stats">
+      <button class="stat r" data-f="r"><b id="sR">0</b><span>Caducados</span></button>
+      <button class="stat a" data-f="a"><b id="sA">0</b><span>Por caducar</span></button>
+      <button class="stat g" data-f="g"><b id="sG">0</b><span>En buen estado</span></button>
+    </div>
+    <div id="lots"></div>
+  </section>
+
+  <section class="view" id="v-add"></section>
+  <section class="view" id="v-rep"></section>
+  <section class="view" id="v-his"></section>
+</main>
+
+<nav>
+  <button data-v="inv" class="on"><span class="ic">📋</span>Inventario</button>
+  <button data-v="rep"><span class="ic">📤</span>Cierre</button>
+  <button data-v="add" class="add" aria-label="Agregar">+</button>
+  <button data-v="his"><span class="ic">🗂️</span>Historial</button>
+  <button data-v="cat"><span class="ic">🍰</span>Bizcochos</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script src="lib/core.js"></script>
+<script src="lib/synapse.js"></script>
+<script>var synapse = window.outsystemsSynapse;</script>
+<script src="lib/share.js"></script>
+<script src="lib/filesystem.js"></script>
+<script src="lib/app.js"></script>
+<script src="firebase-config.js"></script>
+<script src="excel-map.js"></script>
+<script type="module" src="cloud.js"></script>
+<script>
+/* ================= CATÁLOGO ================= */
+const SIZES = {ind:'Individual', med:'Mediano', fam:'Familiar'};
+const SIZE_SHORT = {ind:'Ind', med:'Med', fam:'Fam'};
+const SIZE_ORDER = {fam:0, med:1, ind:2};
+const LOCS = {vit:'Vitrina', ref:'Refrigerador'};
+const LOC_IC = {vit:'🏪', ref:'❄️'};
+const BASE_CAKES = [
+  {id:'platano-nutella', n:'Plátano Avellana (Nutella)', d:'Panqué de plátano relleno y decorado con Nutella y crumble (galleta crujiente hecha en casa).', s:['ind','med','fam'], a:'', v:5, c:'#b8862f'},
+  {id:'zarzamora-monk', n:'Zarzamora Monk', d:'Cheesecake con base de galleta María Gullón, endulzado con monkfruit y mermelada de zarzamora sin azúcar.', s:['ind','med','fam'], p:['med','fam'], a:'', v:5, c:'#5b2a5e'},
+  {id:'bruce-bruce', n:'Bruce Bruce', d:'Bizcocho de chocolate relleno y cubierto de ganache de chocolate.', s:['ind','med','fam'], a:'', v:5, c:'#3b2219'},
+  {id:'dulce-leche', n:'Dulce de leche', d:'Cheesecake de dulce de leche cremoso, cubierto con glaseado de dulce de leche y topping de nuez troceada.', s:['ind','med','fam'], a:'Nuez', v:5, c:'#a5622c', off:true},
+  {id:'ferrero-baileys', n:'Ferrero y Baileys', d:'Cheesecake con Ferrero Rocher y Baileys, glaseado de chocolate amargo y topping de Ferrero troceado.', s:['ind','med','fam'], a:'Cacahuate', v:5, c:'#6b4423'},
+  {id:'tortuga-monk', n:'Tortuga Monk', d:'Cheesecake con base de galleta María Gullón, endulzado con monkfruit, dulce de leche, ganache de chocolate sin azúcar y crumble de chocolate con monkfruit.', s:['ind','med','fam'], a:'', v:5, c:'#7a4b2e'},
+  {id:'valentina', n:'Valentina (Manzana)', d:'Cheesecake relleno y decorado con trozos de manzana y canela.', s:['ind','med','fam'], a:'Manzana / Canela', v:5, c:'#d07a3a'},
+  {id:'zarzamora', n:'Zarzamora', d:'Cheesecake con mermelada de zarzamora.', s:['ind','med','fam'], p:['med','fam'], a:'', v:5, c:'#4a1d4f'},
+  {id:'banana-pecan', n:'Banana pecan pie', d:'Pay de plátano congelado, crema de plátano con queso crema y crust de galleta con un toque de dulce de leche y nuez picada.', s:['med'], a:'', v:5, c:'#c79a3a'},
+  {id:'chocolate-cafe', n:'Chocolate café', d:'Bizcocho con base de brownie y nuez, mousse de ganache de chocolate, chantilly de chocolate con leche y brownie bites.', s:['ind','med','fam'], a:'Nuez', v:5, c:'#4b2a1d', off:true},
+  {id:'espresso-tiramisu', n:'Espresso tiramisú', d:'Bizcocho bañado en espresso, alternado con crema de queso mascarpone y un toque de cocoa.', s:['ind','med','fam'], a:'', v:2, c:'#5c3a28'},
+  {id:'happy-birthday', n:'Happy Birthday', d:'Bizcocho esponjoso de vainilla con semilla de amapola, relleno de Nutella, cubierto con betún de queso crema y sprinkles de colores.', s:['ind','med','fam'], a:'', v:5, c:'#e0567a'},
+  {id:'mazapan', n:'Pastel Mazapán', d:'Bizcocho esponjoso de crema de cacahuate, relleno de Nutella, cubierto con betún de cacahuate, trozos de cacahuate y polvillo de mazapán.', s:['ind','med','fam'], a:'Cacahuate', v:5, c:'#c9973f'},
+  {id:'red-velvet', n:'Red Velvet', d:'Bizcocho de terciopelo rojo, relleno y decorado con betún de queso crema.', s:['ind','med','fam'], a:'', v:5, c:'#a3202b'},
+  {id:'zanahoria', n:'Zanahoria', d:'Bizcocho especiado de zanahoria con betún de queso crema y mucha nuez.', s:['ind','med','fam'], a:'Nuez', v:5, c:'#d9762b'},
+  {id:'manzana-praline', n:'Manzana Praliné', d:'Bizcocho con trocitos de manzana-canela, decorado con mousseline de praliné y crumble.', s:['ind','med','fam'], a:'Manzana / Canela / Avellana', v:5, c:'#b06a35'},
+  {id:'3leches-lotus', n:'3 leches Lotus', d:'Bizcocho bañado en 3 leches Lotus, relleno con spread de Lotus, decorado con crema batida y galleta Lotus.', s:['ind','med','fam'], a:'', v:2, c:'#b5773d'},
+  {id:'macadamia', n:'Macadamia', d:'Pastel de 3 leches con trozos de nuez de macadamia y mermelada de zarzamora.', s:['ind','med','fam'], a:'', v:2, c:'#8a6a4a'},
+];
+/* Bizcochos de temporada: se guardan en la nube y cualquiera los puede editar.
+   Estos se crean solos la primera vez (con id fijo para que coincidan con su fila del Excel). */
+const SEASON_SEED = [
+  {id:'mascarpone-fresas', n:'Mascarpone y fresas', d:'', s:['ind','med','fam'], v:3, a:'Fresa'},
+  {id:'panque-platano-nuez', n:'Panqué plátano nuez', d:'', s:['med'], v:null, a:'Nuez'},
+  {id:'panque-manzana-caramelo', n:'Panqué manzana caramelo', d:'', s:['med'], v:null, a:'Manzana'},
+  {id:'petti-navideno', n:'Plátano Avellana petti navideño', d:'Es el Plátano Avellana (Nutella) con decoración navideña.', s:['med'], v:5, a:''},
+  {id:'tronco-praline', n:'Tronco navideño praliné', d:'', s:['fam'], v:null, a:''},
+  {id:'tronco-pistache', n:'Tronco navideño pistache', d:'', s:['fam'], v:null, a:'Pistache'},
+].map(c=>({...c, img:'', until:'', season:true, c:'#e8590c'}));
+const vida = c => c.v ? `${c.v} días` : 'vida por confirmar';
+let custom = [];
+const saveCustom = () => push('custom');
+const seasonActive = c => !c.until || c.until >= today();
+const allCakes = () => [...custom, ...BASE_CAKES];
+const cakeById = id => allCakes().find(c=>c.id===id) || {n:'(eliminado)',c:'#999',v:5,s:['ind','med','fam'],a:''};
+const dotHTML = (c, attrs='') => c.img ? `<div class="dot ph" ${attrs}><img src="${c.img}" alt=""></div>` : `<div class="dot" style="background:${c.c}" ${attrs}>${esc(initials(c.n))}</div>`;
+const initials = n => n.replace(/\(.*\)/,'').split(/\s+/).filter(w=>w.length>2||/\d/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('') || n[0];
+
+/* ================= FECHAS ================= */
+const pad = n => String(n).padStart(2,'0');
+const toStr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const today = () => toStr(new Date());
+const addDays = (s,n) => { const d=parse(s); d.setDate(d.getDate()+n); return toStr(d); };
+function ymd(s){ const [y,m,d]=s.split('-').map(Number); return [y,m-1,d]; }
+const diff = (a,b) => Math.round((Date.UTC(...ymd(b)) - Date.UTC(...ymd(a)))/864e5); // b - a
+const ddmm = s => { const [y,m,d]=s.split('-'); return `${d}/${m}`; };
+const ddmmyyyy = s => { const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+const wday = s => parse(s).toLocaleDateString('es-MX',{weekday:'short'}).replace('.','');
+const fmt = s => `${wday(s)} ${ddmm(s)}`;
+const fmtLong = s => parse(s).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function status(exp, ref){
+  const d = diff(ref || today(), exp);
+  if (d < 0) return {k:'r', t: d===-1 ? 'Caducó ayer' : `Caducó hace ${-d} días`, d};
+  if (d === 0) return {k:'a', t:'Caduca HOY', d};
+  if (d === 1) return {k:'a', t:'Caduca mañana', d};
+  return {k:'g', t:`Caduca en ${d} días`, d};
+}
+const stColor = k => `var(--${k==='r'?'red':k==='a'?'amber':'green'})`;
+
+/* ================= DATOS ================= */
+/* Todo se guarda en la nube (Firebase) y se comparte entre todos los teléfonos.
+   La app trabaja con estos arreglos; push() manda a la nube solo lo que cambió. */
+let lots = [], hist = [];
+const save = () => { push('lots'); push('hist'); };
+const myName = () => localStorage.getItem('gd_name') || '';
+
+/* JSON con llaves ordenadas, para comparar sin importar el orden */
+const stable = o => JSON.stringify(o, (k,v)=> v && typeof v==='object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}) : v);
+const DATA = { lots:()=>lots, hist:()=>hist, custom:()=>custom };
+const remote = { lots:new Map(), hist:new Map(), custom:new Map() };   // lo último que se sabe de la nube
+const sync = { lots:{}, hist:{}, custom:{} };                            // estado de cada colección
+function push(name){
+  if (!window.Cloud || !Cloud.user) return;
+  const ops = [], seen = new Set(), rm = remote[name];
+  for (const it of DATA[name]()){
+    seen.add(it.id); const j = stable(it);
+    if (rm.get(it.id) !== j){ ops.push(['set', it.id, JSON.parse(j)]); rm.set(it.id, j); }
+  }
+  for (const id of [...rm.keys()]) if (!seen.has(id)){ ops.push(['del', id]); rm.delete(id); }
+  if (ops.length) Cloud.write(name, ops).catch(err=>{ console.error(err); toast('⚠️ No se pudo guardar en la nube: '+(err.code||err.message)); });
+}
+/* mezcla lo que llega de la nube conservando los mismos objetos (para no romper hojas abiertas) */
+function reconcile(arr, docs){
+  const byId = new Map(arr.map(o=>[o.id,o]));
+  return docs.map(d=>{ const o = byId.get(d.id); if(!o) return d;
+    Object.keys(o).forEach(k=>{ if(!(k in d)) delete o[k]; }); return Object.assign(o, d); });
+}
+function applyRemote(name, docs, meta){
+  remote[name] = new Map(docs.map(d=>[d.id, stable(d)]));
+  sync[name] = meta;
+  if (name==='lots'){ lots = reconcile(lots, docs); lots.forEach(l=>{ l.loc ||= 'vit'; }); }
+  if (name==='hist'){ hist = reconcile(hist, docs).sort((a,b)=>b.date.localeCompare(a.date) || (b.at||'').localeCompare(a.at||'')); }
+  if (name==='custom'){ custom = reconcile(custom, docs).sort((a,b)=>a.n.localeCompare(b.n)); }
+  if (!meta.fromCache) firstServerSync(name);
+  updateMe(); render();
+}
+/* la primera vez que llega todo del servidor: crea los de temporada y sube los datos viejos de este teléfono */
+const gotServer = new Set();
+function firstServerSync(name){
+  gotServer.add(name); if (gotServer.size<3 || firstServerSync.done) return; firstServerSync.done = true;
+  const missing = SEASON_SEED.filter(s=>!custom.some(c=>c.id===s.id));
+  if (missing.length){ custom = [...custom, ...missing.map(s=>({...s}))]; push('custom'); }
+  if (!localStorage.getItem('gd_migrated')){
+    const old = k => { try{ return JSON.parse(localStorage.getItem(k)||'[]'); }catch{ return []; } };
+    const oc = old('gd_custom').filter(c=>!custom.some(x=>x.id===c.id));
+    const oh = old('gd_hist').filter(h=>!hist.some(x=>x.id===h.id));
+    const ol = lots.length ? [] : old('gd_lots');
+    if (oc.length){ custom = [...custom, ...oc]; push('custom'); }
+    if (oh.length){ hist = [...hist, ...oh]; push('hist'); }
+    if (ol.length){ lots = ol.map(l=>({...l, loc:l.loc||'vit'})); push('lots'); }
+    localStorage.setItem('gd_migrated','1');
+    if (oc.length+oh.length+ol.length) toast('Se subieron a la nube los datos que había en este teléfono');
+  }
+}
+function startSync(){
+  firstServerSync.done = false; gotServer.clear();
+  for (const n of ['lots','hist','custom'])
+    Cloud.listen(n, (docs, meta)=>applyRemote(n, docs, meta), err=>{ console.error(err); toast('⚠️ Sin permiso para leer los datos ('+err.code+')'); });
+}
+function updateMe(){
+  const b = $('#meBtn'); if(!b) return;
+  const ms = Object.values(sync), off = !navigator.onLine || ms.some(m=>m.fromCache), wait = ms.some(m=>m.pending);
+  b.className = 'me ' + (off ? 'off' : wait ? 'wait' : '');
+  $('#meName').textContent = (myName() || 'Tú') + (off ? ' · sin conexión' : wait ? ' · guardando…' : '');
+}
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* agrega o suma a un registro igual (mismo bizcocho, tamaño, ubicación y fecha) */
+function addLot(o){
+  const same = lots.find(l=>l.cake===o.cake && l.size===o.size && l.loc===o.loc && l.exp===o.exp && l.id!==o.skip);
+  if (same) { same.qty += o.qty; return same; }
+  const n = {id:uid(), cake:o.cake, size:o.size, loc:o.loc, qty:o.qty, exp:o.exp, by:o.by||myName(), at:o.at||new Date().toISOString()}; lots.push(n); return n;
+}
+const byOrder = (a,b) => (a.loc||'').localeCompare(b.loc||'')*-1 /* vit antes que ref */ || SIZE_ORDER[a.size]-SIZE_ORDER[b.size] || cakeById(a.cake).n.localeCompare(cakeById(b.cake).n) || a.exp.localeCompare(b.exp);
+
+/* ================= UI BÁSICA ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+
+const sheet = $('#sheet');
+function openSheet(html){
+  sheet.innerHTML = `<div class="shead"><div class="grab"></div><button class="x" id="sheetX" aria-label="Cerrar">✕</button></div>` + html;
+  sheet.scrollTop = 0; sheet.style.transform=''; $('#scrim').classList.add('on');
+  $('#sheetX').onclick = closeSheet;
+  cancelAnimationFrame(openSheet._r); openSheet._r = requestAnimationFrame(()=>sheet.classList.add('on'));
+}
+function closeSheet(){ cancelAnimationFrame(openSheet._r); sheet.classList.remove('on'); sheet.style.transform=''; $('#scrim').classList.remove('on'); }
+$('#scrim').onclick = closeSheet;
+/* deslizar hacia abajo para cerrar (desde la barrita o cuando la hoja está arriba del todo) */
+(()=>{ let y0=null, dy=0;
+  sheet.addEventListener('touchstart', e=>{ const onHead = e.target.closest('.shead'); if (onHead || sheet.scrollTop<=0){ y0=e.touches[0].clientY; dy=0; } else y0=null; }, {passive:true});
+  sheet.addEventListener('touchmove', e=>{ if(y0===null) return; dy = e.touches[0].clientY - y0;
+    if (dy>0){ sheet.style.transition='none'; sheet.style.transform=`translateY(${dy}px)`; } }, {passive:true});
+  sheet.addEventListener('touchend', ()=>{ if(y0===null) return; sheet.style.transition=''; if (dy>90) closeSheet(); else sheet.style.transform=''; y0=null; });
+})();
+
+let view='inv', filter=null, invLoc='all', addLoc=null;
+function go(v){
+  if (v==='add' && view!=='add') addLoc = null;   // al tocar + siempre pregunta Vitrina o Refrigerador
+  view = v;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  const sec = v==='cat' ? 'add' : v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+sec));
+  render(); window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('.stat').forEach(b=>b.onclick=()=>{ filter = filter===b.dataset.f ? null : b.dataset.f; renderInv(); });
+
+function render(){
+  $('#hdrDate').textContent = fmtLong(today());
+  if (view==='inv') renderInv();
+  if (view==='add' || view==='cat') renderAdd();
+  if (view==='rep') renderRep();
+  if (view==='his') renderHist();
+}
+
+/* ================= INVENTARIO ================= */
+function renderInv(){
+  const ib = $('#installBox'); if (ib){ ib.innerHTML = localStorage.getItem('gd_noinstall') ? '' : installHTML(); bindInstall(); }
+  const cntLoc = k => lots.filter(l=>k==='all'||l.loc===k).reduce((s,l)=>s+l.qty,0);
+  $('#invLoc').innerHTML = [['all','Todo'],['vit','🏪 Vitrina'],['ref','❄️ Refri']].map(([k,t])=>
+    `<button data-loc="${k}" class="${invLoc===k?'on':''}">${t} (${cntLoc(k)})</button>`).join('');
+  const base = lots.filter(l=>invLoc==='all'||l.loc===invLoc);
+  const cnt={r:0,a:0,g:0}; base.forEach(l=>cnt[status(l.exp).k]+=l.qty);
+  $('#sR').textContent=cnt.r; $('#sA').textContent=cnt.a; $('#sG').textContent=cnt.g;
+  document.querySelectorAll('.stat').forEach(b=>b.classList.toggle('sel', b.dataset.f===filter));
+  const list = [...base].sort((a,b)=>a.exp.localeCompare(b.exp)||byOrder(a,b)).filter(l=>!filter || status(l.exp).k===filter);
+  if (!lots.length){
+    $('#lots').innerHTML = `<div class="empty"><div class="big">🧁</div><p><b>No hay bizcochos registrados</b></p>
+      <p>Toca el botón <b>+</b> para agregar lo que hay en vitrina o refrigerador.</p></div>`; return;
+  }
+  if (!list.length){ $('#lots').innerHTML = `<div class="empty">Nada en esta categoría.</div>`; return; }
+  const groups = [['r','⛔ Caducados — retirar'],['a','⚠️ Por caducar (hoy / mañana)'],['g','✅ En buen estado']];
+  let html='';
+  for (const [k,title] of groups){
+    const g = list.filter(l=>status(l.exp).k===k); if(!g.length) continue;
+    html += `<div class="section-t">${title}</div>`;
+    html += g.map(l=>{ const c=cakeById(l.cake), st=status(l.exp);
+      return `<div class="lot ${st.k}">
+        ${dotHTML(c, `data-edit="${l.id}"`)}
+        <div class="info" data-edit="${l.id}">
+          <div class="name">${esc(c.n)} <span class="edit">✎</span></div>
+          <div><span class="pill" style="margin-left:0">${SIZE_SHORT[l.size]}</span><span class="pill loc ${l.loc}">${LOC_IC[l.loc]} ${LOCS[l.loc]}</span></div>
+          <div class="meta"><span class="when">${st.t}</span> · ${fmt(l.exp)}${l.by?` <span class="by">· ${esc(l.by)}</span>`:''}</div>
+        </div>
+        <div class="qty"><button data-dec="${l.id}" aria-label="Vendido uno">−</button><b>${l.qty}</b><button data-inc="${l.id}">+</button></div>
+      </div>`; }).join('');
+  }
+  const totalR = lots.filter(l=>status(l.exp).k==='r').reduce((s,l)=>s+l.qty,0);
+  html += `<button class="btn danger" id="wipe" style="margin-top:22px">🗑 Vaciar inventario (empezar nuevo conteo)</button>`;
+  if (totalR) html += `<button class="btn ghost" id="purge">Retirar solo los caducados (${totalR})</button>`;
+  $('#lots').innerHTML = html;
+  const p = $('#purge'); if (p) p.onclick = purgeSheet;
+  $('#wipe').onclick = wipeSheet;
+}
+$('#invLoc').addEventListener('click', e=>{ const b=e.target.closest('[data-loc]'); if(b){ invLoc=b.dataset.loc; renderInv(); } });
+$('#lots').addEventListener('click', e=>{
+  const t = e.target.closest('[data-dec],[data-inc],[data-edit]'); if(!t) return;
+  if (t.dataset.edit) return editLot(t.dataset.edit);
+  const id = t.dataset.dec || t.dataset.inc, l = lots.find(x=>x.id===id);
+  if (t.dataset.inc) l.qty++;
+  else { l.qty--; toast(`Se vendió 1 ${cakeById(l.cake).n}`); if (l.qty<=0){ lots = lots.filter(x=>x.id!==id); toast(`${cakeById(l.cake).n} agotado`); } }
+  save(); renderInv();
+});
+
+/* Botón de mantener presionado: llama done() tras ms milisegundos sin soltar */
+function holdButton(el, ms, done){
+  let t0=0, raf=0, timer=0;
+  const tick = ()=>{ if(!t0) return; el.style.setProperty('--p', Math.min(100,(performance.now()-t0)/ms*100)); raf=requestAnimationFrame(tick); };
+  const start = e=>{ e.preventDefault(); if(t0) return; t0=performance.now(); raf=requestAnimationFrame(tick);
+    timer=setTimeout(()=>{ t0=0; cancelAnimationFrame(raf); el.style.setProperty('--p',100); if(navigator.vibrate) navigator.vibrate(80); done(); }, ms); };
+  const stop = ()=>{ if(!t0) return; t0=0; clearTimeout(timer); cancelAnimationFrame(raf); el.style.setProperty('--p',0); };
+  el.addEventListener('pointerdown', start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev, stop));
+  el.addEventListener('contextmenu', e=>e.preventDefault());
+}
+
+/* Retirar solo caducados */
+function purgeSheet(){
+  const exp = lots.filter(l=>status(l.exp).k==='r').sort(byOrder);
+  const n = exp.reduce((s,l)=>s+l.qty,0);
+  openSheet(`
+    <h2>¿Retirar caducados?</h2>
+    <div class="desc">Se quitarán del inventario <b>${n} bizcochos caducados</b>:</div>
+    <div class="card">${exp.map(l=>`<div style="padding:4px 0">⛔ ${esc(cakeById(l.cake).n)} <span class="pill">${SIZE_SHORT[l.size]}</span><span class="pill loc ${l.loc}">${LOC_IC[l.loc]}</span> ×${l.qty} <small style="color:var(--muted)">(${ddmm(l.exp)})</small></div>`).join('')}</div>
+    <button class="hold" id="hold"><i></i><span>Mantén presionado para retirar<small>3 segundos</small></span></button>
+    <button class="btn sec" id="cancelX">Cancelar</button>`);
+  $('#cancelX').onclick = closeSheet;
+  holdButton($('#hold'), 3000, ()=>{ lots = lots.filter(l=>status(l.exp).k!=='r'); save(); closeSheet(); render(); toast(`${n} caducados retirados`); });
+}
+
+/* Historial: ¿el inventario actual ya está guardado como cierre de hoy? */
+const snap = list => JSON.stringify(list.map(l=>[l.cake,l.size,l.loc,l.exp,l.qty]).sort());
+const savedToday = () => { const h = hist.find(h=>h.date===today()); return !!h && snap(h.lots)===snap(lots); };
+function saveClosing(){
+  hist = hist.filter(h=>h.date!==today());
+  hist.unshift({id:uid(), date:today(), at:new Date().toISOString(), by:myName(), lots:JSON.parse(JSON.stringify(lots))});
+  save();
+}
+
+/* Vaciar todo el inventario para empezar un conteo nuevo */
+function wipeSheet(){
+  const n = lots.reduce((s,l)=>s+l.qty,0), ok = savedToday();
+  openSheet(`
+    <h2>¿Vaciar inventario?</h2>
+    <div class="desc">Se borrarán los <b>${n} bizcochos</b> del inventario actual <b>en todos los teléfonos</b> para empezar un conteo nuevo.</div>
+    ${ok ? `<div class="notice ok">✅ Este inventario ya está guardado en el historial de hoy.</div>
+            <button class="hold" id="wipeOnly"><i></i><span>Mantén presionado para vaciar<small>3 segundos</small></span></button>`
+         : `<div class="notice warn">⚠️ Este inventario <b>todavía no está guardado</b> en el historial. Si lo vacías sin guardar, se pierde.</div>
+            <button class="holdc" id="saveWipe"><span class="em">💾</span>Guardar<br>y vaciar<small>mantén 2.5 s</small></button>
+            <div class="hint">Recomendado: guarda el cierre antes de vaciar</div>
+            <button class="hold" id="wipeOnly" style="padding:16px 10px;font-size:16px"><i></i><span>Vaciar sin guardar<small>mantén 3 segundos</small></span></button>`}
+    <button class="btn sec" id="cancelX">Cancelar</button>`);
+  $('#cancelX').onclick = closeSheet;
+  const wipe = msg => { lots = []; save(); closeSheet(); render(); toast(msg); };
+  holdButton($('#wipeOnly'), 3000, ()=>wipe('Inventario vaciado'));
+  const sw = $('#saveWipe'); if (sw) holdButton(sw, 2500, ()=>{ saveClosing(); wipe('Cierre guardado e inventario vaciado'); });
+}
+
+/* Guardar cierre: botón circular verde, 2.5 s */
+function saveSheet(){
+  const n = lots.reduce((s,l)=>s+l.qty,0), prev = hist.find(h=>h.date===today());
+  openSheet(`
+    <h2>Guardar cierre de hoy</h2>
+    <div class="desc">${fmtLong(today())} · <b>${n} bizcochos</b></div>
+    ${prev ? `<div class="notice warn">Ya hay un cierre guardado hoy. Si guardas, se reemplaza por este.</div>` : ''}
+    <button class="holdc" id="saveHold"><span class="em">💾</span>Guardar<br>cierre<small>mantén 2.5 s</small></button>
+    <div class="hint">Mantén presionado el círculo hasta que se llene</div>
+    <button class="btn sec" id="cancelX">Cancelar</button>`);
+  $('#cancelX').onclick = closeSheet;
+  holdButton($('#saveHold'), 2500, ()=>{ saveClosing(); closeSheet(); render(); toast('✅ Cierre guardado en el historial'); });
+}
+
+/* ================= AGREGAR ================= */
+function renderAdd(){
+  const info = view==='cat';
+  if (!info && !addLoc){
+    $('#v-add').innerHTML = `
+      <div class="section-t" style="margin-top:4px">¿Dónde estás contando?</div>
+      <div class="pickloc">
+        <button data-pick="vit"><span class="em">🏪</span><div><b>Vitrina</b><span>Bizcochos en exhibición</span></div></button>
+        <button data-pick="ref"><span class="em">❄️</span><div><b>Refrigerador</b><span>Bizcochos guardados en el refri</span></div></button>
+      </div>`;
+    return;
+  }
+  const card = c => { const act = !c.season || seasonActive(c);
+    return `<button class="cake ${c.season?'season':''} ${act?'':'ended'}" data-cake="${c.id}">
+      ${c.season ? `<span class="ribbon">${act?'🍂 TEMPORADA':'TERMINADO'}</span>` : ''}
+      ${dotHTML(c)}
+      <div><div class="n">${esc(c.n)}</div><div class="d">${vida(c)}${c.a?' · ⚠️ '+esc(c.a):''}${c.season&&c.until?`<br>hasta ${ddmm(c.until)}`:''}</div></div>
+    </button>`; };
+  const seas = custom.filter(c=>!c.hidden && (info || seasonActive(c)));
+  $('#v-add').innerHTML = (info
+      ? `<button class="addseason" id="newSeason">🍂 ＋ Agregar bizcocho de temporada</button>`
+      : `<div class="addbar"><span>Agregando a: ${LOC_IC[addLoc]} ${LOCS[addLoc]}</span><button id="chgLoc">Cambiar</button></div>`)
+    + (seas.length ? `<div class="section-t">🍂 De temporada${info?' (toca para editar)':''}</div><div class="grid">${seas.map(card).join('')}</div>` : '')
+    + `<div class="section-t">${info?'Bizcochos de siempre (toca para ver y registrar)':'Bizcochos de siempre'}</div>`
+    + `<div class="grid">${BASE_CAKES.filter(c=>!c.off).map(card).join('')}</div>`
+    + (info && BASE_CAKES.some(c=>c.off) ? `<div class="section-t">Fuera esta temporada</div><div class="grid off">${BASE_CAKES.filter(c=>c.off).map(card).join('')}</div>` : '');
+  const ns=$('#newSeason'); if(ns) ns.onclick=()=>seasonForm();
+  const ch=$('#chgLoc'); if(ch) ch.onclick=()=>{ addLoc=null; renderAdd(); };
+}
+$('#v-add').addEventListener('click', e=>{
+  const p=e.target.closest('[data-pick]'); if(p){ addLoc=p.dataset.pick; renderAdd(); window.scrollTo(0,0); return; }
+  const b=e.target.closest('[data-cake]'); if(!b) return;
+  const c = cakeById(b.dataset.cake);
+  if (view==='cat' && c.season) seasonForm(c); else newForm(c.id);
+});
+
+const segHTML = (attr, opts, cur, extra={}) => `<div class="seg">${opts.map(([k,t])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}">${t}${extra[k]||''}</button>`).join('')}</div>`;
+const dateBox = (exp, attr, avail) => { const s=status(exp);
+  if (avail){ const d=s.d; s.k = d<0?'r':'g'; s.t = d<0?'Ya terminó':d===0?'Hasta hoy':d===1?'Hasta mañana':`Faltan ${d} días`; } return `
+  <div class="expbox">
+    <button class="step" data-${attr}="-1">−</button>
+    <div class="mid"><b>${ddmm(exp)} <small>${wday(exp)}</small></b><span style="color:${stColor(s.k)}">${s.t}</span>
+      <input type="date" data-${attr}pick value="${exp}"></div>
+    <button class="step" data-${attr}="1">+</button>
+  </div>`; };
+
+/* ================= PASTEL DE TEMPORADA ================= */
+/* reduce la foto para que no ocupe mucho espacio */
+function shrinkImage(file){ return new Promise((ok,bad)=>{
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = ()=>{ const S=360, k=Math.min(1, S/Math.max(img.width,img.height)), cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg',0.75)); };
+  img.onerror = ()=>{ URL.revokeObjectURL(url); bad(new Error('No se pudo leer la foto')); };
+  img.src = url; }); }
+const ALLERGY_CHIPS = ['Nuez','Cacahuate','Avellana','Almendra','Manzana','Canela','Fresa','Coco','Gluten','Lácteos'];
+function seasonForm(edit){
+  const st = edit ? {...edit, s:[...edit.s], al: edit.a ? edit.a.split(' / ') : []}
+                  : {n:'', d:'', img:'', s:['ind','med','fam'], v:5, until:addDays(today(),30), al:[], noUntil:false};
+  if (edit && !edit.until) st.noUntil = true;
+  if (!edit) st.v = 5;
+  if (!st.until) st.until = addDays(today(),30);
+  openSheet(`<div id="sf"></div>`);
+  const box = $('#sf');
+  const draw = ()=>{
+    box.innerHTML = `
+      <h2>${edit?'Editar':'Nuevo'} bizcocho de temporada</h2>
+      <div class="lbl">Foto</div>
+      <div class="photo">
+        <div class="prev">${st.img?`<img src="${st.img}" alt="">`:'🎂'}</div>
+        <div class="pb">
+          <label>📷 Tomar foto<input type="file" accept="image/*" capture="environment" data-photo></label>
+          <label>🖼️ Elegir de galería<input type="file" accept="image/*" data-photo></label>
+        </div>
+      </div>
+      <div class="lbl">Nombre</div>
+      <input class="inp" id="sName" placeholder="Ej. Pay de calabaza" value="${esc(st.n)}" maxlength="40">
+      <div class="lbl">Descripción (opcional)</div>
+      <input class="inp" id="sDesc" placeholder="Ej. Pay con especias y crema batida" value="${esc(st.d)}" maxlength="140">
+      <div class="lbl">Disponible hasta</div>
+      ${st.noUntil ? '' : dateBox(st.until,'u',true)}
+      <div class="chips" style="margin-top:8px"><button data-nountil class="${st.noUntil?'on':''}">${st.noUntil?'✓ ':''}Sin fecha definida</button></div>
+      <div class="lbl">Días de vida</div>
+      <div class="box"><div class="qline"><span>Caduca a los</span>
+        <div class="qty"><button data-v="-1">−</button><b>${st.v||'?'}</b><button data-v="1">+</button></div><span>días</span></div></div>
+      <div class="lbl">Tamaños que se venden</div>
+      <div class="chips multi">${['ind','med','fam'].map(z=>`<button data-sz="${z}" class="${st.s.includes(z)?'on':''}">${SIZES[z]}</button>`).join('')}</div>
+      <div class="lbl">Alergias</div>
+      <div class="chips multi">
+        <button data-noal class="${st.al.length?'':'on'}">No tiene</button>
+        ${ALLERGY_CHIPS.map(a=>`<button data-al="${a}" class="${st.al.includes(a)?'on':''}">${a}</button>`).join('')}
+      </div>
+      <input class="inp" id="sAlOther" placeholder="Otra alergia (opcional)" style="margin-top:8px" value="${esc(st.al.filter(a=>!ALLERGY_CHIPS.includes(a)).join(' / '))}">
+      <button class="btn" id="sSave">${edit?'Guardar cambios':'Agregar bizcocho de temporada'}</button>
+      ${edit?'<button class="btn danger" id="sDel">Eliminar bizcocho de temporada</button>':''}`;
+    const keep = ()=>{ st.n=$('#sName').value; st.d=$('#sDesc').value;
+      const other=$('#sAlOther').value.split('/').map(x=>x.trim()).filter(Boolean);
+      st.al = [...st.al.filter(a=>ALLERGY_CHIPS.includes(a)), ...other]; };
+    box.querySelectorAll('[data-photo]').forEach(inp=>inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return;
+      keep(); try{ st.img = await shrinkImage(f); draw(); }catch(err){ toast(err.message); } });
+    box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{keep(); st.until=addDays(st.until,+b.dataset.u); draw();});
+    const up=box.querySelector('[data-upick]'); if(up) up.onchange=e=>{ if(e.target.value){ keep(); st.until=e.target.value; draw(); } };
+    box.querySelector('[data-nountil]').onclick=()=>{ keep(); st.noUntil=!st.noUntil; draw(); };
+    box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{keep(); st.v=Math.max(1,Math.min(30,(st.v||3)+ +b.dataset.v)); draw();});
+    box.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{keep(); const z=b.dataset.sz;
+      st.s = st.s.includes(z) ? (st.s.length>1 ? st.s.filter(x=>x!==z) : st.s) : ['ind','med','fam'].filter(x=>x===z||st.s.includes(x)); draw();});
+    box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{keep(); const a=b.dataset.al; st.al = st.al.includes(a)?st.al.filter(x=>x!==a):[...st.al,a]; draw();});
+    box.querySelector('[data-noal]').onclick=()=>{ keep(); st.al=[]; $('#sAlOther').value=''; draw(); };
+    $('#sSave').onclick=()=>{
+      keep(); const n = st.n.trim(); if(!n){ toast('Escribe el nombre del bizcocho'); $('#sName').focus(); return; }
+      const c = { id: edit ? edit.id : 'temp-'+uid(), n, d: st.d.trim(), img: st.img, s: st.s, v: st.v,
+        a: st.al.join(' / '), until: st.noUntil ? '' : st.until, season: true, c: '#e8590c' };
+      custom = edit ? custom.map(x=>x.id===c.id?c:x) : [c, ...custom];
+      try{ saveCustom(); }catch(err){ toast('No hay espacio para la foto, intenta con otra'); return; }
+      closeSheet(); render(); toast(`🍂 ${n} ${edit?'actualizado':'agregado'}`);
+    };
+    const del=$('#sDel'); if(del) del.onclick=()=>{
+      const used = lots.some(l=>l.cake===edit.id);
+      if (!confirm(used ? 'Este bizcocho tiene registros en el inventario. ¿Eliminarlo de todas formas? (los registros se quedan)' : '¿Eliminar este bizcocho de temporada?')) return;
+      if (used || SEASON_SEED.some(x=>x.id===edit.id) || hist.some(h=>h.lots.some(l=>l.cake===edit.id))) { edit.until = addDays(today(),-1); custom = custom.map(x=>x.id===edit.id?{...edit, hidden:true}:x); }
+      else custom = custom.filter(x=>x.id!==edit.id);
+      saveCustom(); closeSheet(); render(); toast('Bizcocho eliminado'); };
+  };
+  draw();
+}
+
+let lastSize = 'ind';
+function newForm(cakeId){
+  const c = cakeById(cakeId);
+  const st = { loc: addLoc || 'vit', size: c.s.includes(lastSize) ? lastSize : c.s[0], rows:[{exp:today(), qty:1}] };
+  openSheet(`<div id="lf"></div>`);
+  const box = $('#lf'), total = () => st.rows.reduce((t,r)=>t+r.qty,0);
+  const draw = ()=>{
+    box.innerHTML = `
+      <h2>${esc(c.n)}</h2>
+      <div class="tags">${c.season?`<span class="tag" style="background:#fff0db;color:#b35c00">🍂 Temporada${c.until?' · hasta '+ddmm(c.until):''}</span>`:''}<span class="tag">Vida: ${vida(c)}</span>
+        <span class="tag ${c.a?'warn':''}">${c.a ? '⚠️ Alergia: '+esc(c.a) : 'Sin alérgenos'}</span></div>
+      ${c.img?`<img src="${c.img}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px;margin:6px 0">`:''}
+      ${view==='cat'?`<div class="desc">${esc(c.d||'')}</div>`:''}
+      <div class="lbl">Ubicación</div>
+      ${segHTML('loc', [['vit','🏪 Vitrina'],['ref','❄️ Refrigerador']], st.loc)}
+      <div class="lbl">Tamaño</div>
+      ${segHTML('size', c.s.map(z=>[z,SIZES[z]]), st.size, Object.fromEntries((c.p||[]).map(z=>[z,'<br><small style="font-weight:500;font-size:11px">sobre pedido</small>'])))}
+      <div class="lbl">Caducidad y cantidad ${st.rows.length>1?'('+st.rows.length+' fechas)':''}</div>
+      ${st.rows.map((r,i)=>`
+      <div class="rowcard" data-i="${i}">
+        ${st.rows.length>1?`<button class="rm" data-rm="${i}" aria-label="Quitar">✕</button>`:''}
+        ${dateBox(r.exp,'e')}
+        <div class="qline"><span>Cantidad</span>
+          <div class="qty"><button data-q="-1">−</button><b>${r.qty}</b><button data-q="1">+</button></div></div>
+      </div>`).join('')}
+      <button class="btn sec addrow" id="addRow">＋ Otra fecha de ${esc(c.n)}</button>
+      <button class="btn" id="saveLot">Agregar ${total()} a ${LOCS[st.loc]}</button>`;
+    box.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{st.loc=b.dataset.loc;draw();});
+    box.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{st.size=b.dataset.size;draw();});
+    box.querySelectorAll('.rowcard').forEach(card=>{ const r = st.rows[card.dataset.i];
+      card.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{r.exp=addDays(r.exp,+b.dataset.e);draw();});
+      card.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{r.qty=Math.max(1,r.qty+ +b.dataset.q);draw();});
+      card.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ r.exp=e.target.value; draw(); } };
+    });
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{st.rows.splice(+b.dataset.rm,1);draw();});
+    $('#addRow').onclick=()=>{ st.rows.push({exp:today(),qty:1}); draw(); sheet.scrollTop=sheet.scrollHeight; };
+    $('#saveLot').onclick = ()=>{
+      lastSize = st.size;
+      st.rows.forEach(r=>addLot({cake:cakeId, size:st.size, loc:st.loc, exp:r.exp, qty:r.qty}));
+      save(); closeSheet(); render();
+      toast(`✔ ${total()} × ${c.n} (${SIZE_SHORT[st.size]}) en ${LOCS[st.loc]}`);
+    };
+  };
+  draw();
+}
+
+/* ================= EDITAR (vender, mover, corregir) ================= */
+function editLot(id){
+  const l = lots.find(x=>x.id===id); if(!l) return;
+  const c = cakeById(l.cake), other = l.loc==='vit' ? 'ref' : 'vit';
+  const st = { move:1, size:l.size, exp:l.exp, qty:l.qty, fix:false };
+  openSheet(`<div id="ef"></div>`);
+  const box = $('#ef');
+  const done = msg => { save(); render(); toast(msg); };
+  const draw = ()=>{
+    const s = status(l.exp); st.move = Math.min(Math.max(1,st.move), l.qty);
+    box.innerHTML = `
+      <h2>${esc(c.n)}</h2>
+      <div class="tags"><span class="tag">${SIZES[l.size]}</span><span class="tag">${LOC_IC[l.loc]} ${LOCS[l.loc]}</span>
+        <span class="tag" style="color:${stColor(s.k)}">${ddmm(l.exp)} · ${s.t}</span></div>
+      <div class="now">Hay <b>${l.qty}</b> ${l.qty===1?'bizcocho':'bizcochos'}</div>
+
+      <button class="bigsell" id="sell">🛒 Se vendió 1</button>
+
+      <div class="lbl">Mover a ${LOC_IC[other]} ${LOCS[other]}</div>
+      <div class="box">
+        <div class="qline"><span>¿Cuántos?</span>
+          <div class="qty"><button data-mv="-1">−</button><b>${st.move}</b><button data-mv="1">+</button></div></div>
+        <button class="btn sec" id="move" style="margin-top:10px">Mover ${st.move} a ${LOCS[other]}</button>
+      </div>
+
+      <div class="lbl">Corregir datos</div>
+      ${st.fix ? `
+        ${segHTML('size', c.s.map(z=>[z,SIZES[z]]), st.size)}
+        <div style="height:10px"></div>
+        ${dateBox(st.exp,'e')}
+        <div class="box"><div class="qline"><span>Cantidad</span>
+          <div class="qty"><button data-q="-1">−</button><b>${st.qty}</b><button data-q="1">+</button></div></div></div>
+        <button class="btn" id="saveFix">Guardar corrección</button>
+      ` : `<button class="btn sec" id="openFix" style="margin-top:0">✎ Cambiar tamaño, fecha o cantidad</button>`}
+
+      <button class="btn danger" id="delLot">Eliminar este registro</button>`;
+    $('#sell').onclick = ()=>{
+      l.qty--;
+      if (l.qty<=0){ lots=lots.filter(x=>x!==l); closeSheet(); return done(`Se vendió el último ${c.n}`); }
+      st.qty = l.qty; done(`Se vendió 1 ${c.n}`); draw();
+    };
+    box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{st.move+= +b.dataset.mv; draw();});
+    $('#move').onclick = ()=>{
+      const n = st.move;
+      l.qty -= n; addLot({cake:l.cake, size:l.size, loc:other, exp:l.exp, qty:n, by:l.by});
+      if (l.qty<=0) lots = lots.filter(x=>x!==l);
+      closeSheet(); done(`${n} ${c.n} movido${n>1?'s':''} a ${LOCS[other]}`);
+    };
+    const of=$('#openFix'); if(of) of.onclick=()=>{ st.fix=true; draw(); sheet.scrollTop=sheet.scrollHeight; };
+    if (st.fix){
+      box.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{st.size=b.dataset.size;draw();});
+      box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{st.exp=addDays(st.exp,+b.dataset.e);draw();});
+      box.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ st.exp=e.target.value; draw(); } };
+      box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{st.qty=Math.max(1,st.qty+ +b.dataset.q);draw();});
+      $('#saveFix').onclick=()=>{
+        lots = lots.filter(x=>x!==l);
+        addLot({cake:l.cake, size:st.size, loc:l.loc, exp:st.exp, qty:st.qty, by:l.by, at:l.at});
+        closeSheet(); done('Corrección guardada');
+      };
+    }
+    $('#delLot').onclick = ()=>{ if(confirm('¿Eliminar este registro?')){ lots=lots.filter(x=>x!==l); closeSheet(); done('Registro eliminado'); } };
+  };
+  draw();
+}
+
+/* ================= CIERRE ================= */
+function summary(list){
+  const m = {};
+  list.forEach(l=>{ const key=l.loc+'|'+l.cake+'|'+l.size; (m[key] ||= {loc:l.loc,cake:l.cake,size:l.size,qty:0,r:0,a:0,exp:l.exp}); m[key].qty+=l.qty;
+    const k=status(l.exp).k; if(k==='r') m[key].r+=l.qty; if(k==='a') m[key].a+=l.qty; });
+  return Object.values(m).sort(byOrder);
+}
+/* fechas de un grupo (mismo lugar, bizcocho y tamaño), ordenadas */
+const datesOf = (list, r) => list.filter(l=>l.loc===r.loc && l.cake===r.cake && l.size===r.size).sort((a,b)=>a.exp.localeCompare(b.exp));
+/* tabla: por ubicación, y dentro de cada una Familiar → Mediano → Individual, con la caducidad de cada bizcocho */
+function summaryTable(list, ref){
+  const rows = summary(list); if(!rows.length) return '<div class="empty" style="padding:16px">Sin bizcochos.</div>';
+  let html='';
+  for (const loc of ['vit','ref']){
+    const lr = rows.filter(r=>r.loc===loc); if(!lr.length) continue;
+    const sub = lr.reduce((s,r)=>s+r.qty,0);
+    html += `<div class="card"><div class="loc-t"><span>${LOC_IC[loc]} ${LOCS[loc]}</span><span>${sub}</span></div><table>`;
+    for (const z of ['fam','med','ind']){
+      const zr = lr.filter(r=>r.size===z); if(!zr.length) continue;
+      html += `<tr class="sz"><td colspan="2">${SIZES[z]}</td></tr>` + zr.map(r=>`<tr><td>${esc(cakeById(r.cake).n)}
+        <div class="dates">${datesOf(list,r).map(l=>{ const st=status(l.exp, ref); return `<span class="dch ${st.k}">${st.k==='r'?'⛔ ':st.k==='a'?'⚠️ ':''}${ddmm(l.exp)} ×${l.qty}</span>`; }).join('')}</div></td>
+        <td class="n">${r.qty}</td></tr>`).join('');
+    }
+    html += `</table></div>`;
+  }
+  return html;
+}
+function supplierText(){
+  const rows = summary(lots), total = rows.reduce((s,r)=>s+r.qty,0);
+  let t = `🧁 *Pastelería Giandora — Cierre del día*\n📅 ${fmtLong(today())}\n`;
+  if (!rows.length) t += `\nNo quedó nada, ¡se vendió todo!`;
+  for (const loc of ['vit','ref']){
+    const lr = rows.filter(r=>r.loc===loc); if(!lr.length) continue;
+    t += `\n${LOC_IC[loc]} *${LOCS[loc]} (${lr.reduce((s,r)=>s+r.qty,0)})*\n`;
+    for (const z of ['fam','med','ind']){
+      const zr = lr.filter(r=>r.size===z); if(!zr.length) continue;
+      t += `_${SIZES[z]}_\n` + zr.map(r=>{ const d=datesOf(lots,r);
+        const det = d.length===1 ? `cad. ${ddmm(d[0].exp)}` : 'cad. '+d.map(l=>`${ddmm(l.exp)} ×${l.qty}`).join(', ');
+        return `• ${cakeById(r.cake).n}: ${r.qty} (${det})`; }).join('\n') + '\n';
+    }
+  }
+  t += `\n*Total: ${total}*`;
+  const exp = [...lots].filter(l=>status(l.exp).k!=='g').sort((a,b)=>a.exp.localeCompare(b.exp)||byOrder(a,b));
+  if (exp.length) t += `\n\n*Atención caducidad:*\n` + exp.map(l=>`${status(l.exp).k==='r'?'⛔':'⚠️'} ${cakeById(l.cake).n} (${SIZE_SHORT[l.size]}, ${LOCS[l.loc]}) ×${l.qty} — ${status(l.exp).t} (${ddmm(l.exp)})`).join('\n');
+  return t;
+}
+function renderRep(){
+  const total = lots.reduce((s,l)=>s+l.qty,0);
+  $('#v-rep').innerHTML = `
+    ${savedToday()
+      ? `<button class="savecard done" id="close"><div><b>Cierre de hoy guardado</b><span>Si cambias algo, vuelve a guardarlo</span></div><span class="go">Guardar de nuevo</span></button>`
+      : `<button class="savecard" id="close"><div><b>Cierre de hoy sin guardar</b><span>No olvides guardarlo en el historial</span></div><span class="go">Guardar</span></button>`}
+    <div class="section-t" style="margin-top:4px">Cierre del ${fmtLong(today())} · Total ${total}</div>
+    ${summaryTable(lots)}
+    <div class="section-t">Mensaje para proveedor</div>
+    <div class="card"><pre class="msg">${esc(supplierText())}</pre></div>
+    <button class="btn" id="share">📤 Enviar a proveedor</button>
+    <div class="row2">
+      <button class="btn sec" id="copy">📋 Copiar texto</button>
+      <button class="btn sec" id="xlsNow">📊 Excel de hoy</button>
+    </div>
+    <button class="btn sec" id="calc">🧮 Copiar para la calculadora (Excel del supervisor)</button>`;
+  $('#calc').onclick = calcSheet;
+  $('#share').onclick = ()=>shareText(supplierText());
+  $('#copy').onclick = ()=>copyText(supplierText());
+  $('#xlsNow').onclick = ()=>exportXLSX(lotRows(today(), lots), `Giandora_${today()}.xlsx`);
+  $('#close').onclick = saveSheet;
+}
+
+/* ================= CALCULADORA (Excel del supervisor, hoja REFUGIO) ================= */
+function calcSheet(){
+  const r = ExcelMap.build(lots);
+  const nm = k => { const [id,z] = k.split('|'); return `${cakeById(id).n} (${SIZES[z]})`; };
+  const det = i => i.dates.map(d=>`${ddmm(d.exp)} ×${d.qty}`).join(', ');
+  const n = r.filled.reduce((s,i)=>s+i.dates.reduce((t,d)=>t+d.qty,0),0);
+  openSheet(`<div class="xl">
+    <h2>Copiar para la calculadora</h2>
+    <div class="desc">${r.filled.length} bizcochos con su fecha · ${n} piezas</div>
+    <ol>
+      <li>Toca <b>Copiar</b> aquí abajo.</li>
+      <li>En el Excel <b>CALCULADORA</b>, da clic en la celda <b>C4</b> (STOCK 1 de <i>3 leches lotus jar</i>).</li>
+      <li>Pega con <b>Ctrl + V</b>.</li>
+    </ol>
+    <div class="desc">Se llenan solas las columnas de <b>STOCK</b> y <b>ÚLTIMO DÍA EN VITRINA</b>. El día de llegada (celda verde) y <b>pedidos extras</b> se siguen poniendo a mano.</div>
+    ${r.manual.length ? `<div class="warnbox">✍️ <b>Anotar a mano</b> (tienen más de 4 fechas y no caben):<br>${r.manual.map(i=>`• <b>Fila ${i.row}</b> ${esc(nm(i.key))}: ${det(i)}`).join('<br>')}</div>` : ''}
+    ${r.sinFila.length ? `<div class="warnbox">❓ <b>No tienen fila en el Excel</b>, anótalos aparte:<br>${r.sinFila.map(i=>`• ${esc(nm(i.key))}: ${det(i)}`).join('<br>')}</div>` : ''}
+    <button class="btn" id="calcCopy">📋 Copiar</button>
+    <button class="btn sec" id="cancelX">Cerrar</button></div>`);
+  $('#cancelX').onclick = closeSheet;
+  $('#calcCopy').onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(r.tsv); }
+    catch{ const t=document.createElement('textarea'); t.value=r.tsv; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    toast('✅ Copiado. Ahora pégalo en la celda C4 del Excel');
+  };
+}
+
+/* ================= HISTORIAL ================= */
+function renderHist(){
+  if (!hist.length){ $('#v-his').innerHTML = `<div class="empty"><div class="big">🗂️</div><p><b>Sin cierres guardados</b></p><p>En la pestaña <b>Cierre</b> toca “Guardar cierre en historial” al final del día.</p></div>`; return; }
+  $('#v-his').innerHTML = `<button class="btn" id="xlsAll" style="margin-top:0;margin-bottom:14px">📊 Exportar todo el historial a Excel</button>` +
+    hist.map(h=>{ const total=h.lots.reduce((s,l)=>s+l.qty,0);
+      const bad = h.lots.filter(l=>diff(h.date,l.exp)<0).reduce((s,l)=>s+l.qty,0);
+      const eds = h.edits||[];
+      return `<div class="hist">
+        <div class="top"><div><b>${fmtLong(h.date)}</b>${eds.length?'<span class="edtag">EDITADO</span>':''}<div class="sub">${total} bizcochos${bad?` · ⛔ ${bad} caducados`:''}${h.by?` · guardó ${esc(h.by)}`:''}</div></div><span>▾</span></div>
+        <div class="body">
+          ${eds.map(ed=>`<div class="edited"><b>✏️ Editado el ${fmtStamp(ed.at)}${ed.by?' por '+esc(ed.by):''}</b><br>${esc(ed.note)}</div>`).join('')}
+          ${summaryTable(h.lots,h.date)}
+          <div class="row2"><button class="btn sec" data-hx="${h.id}">📊 Excel</button><button class="btn danger" data-hdel="${h.id}">Borrar</button></div>
+          <button class="hold orange" data-hedit="${h.id}"><i></i><span>✏️ Editar este cierre<small>mantén presionado 3 segundos</small></span></button>
+        </div></div>`; }).join('');
+  document.querySelectorAll('[data-hedit]').forEach(b=>holdButton(b, 3000, ()=>editHist(b.dataset.hedit)));
+  $('#xlsAll').onclick = ()=>exportXLSX(hist.slice().reverse().flatMap(h=>lotRows(h.date,h.lots,editNote(h))), `Giandora_historial_${today()}.xlsx`);
+}
+$('#v-his').addEventListener('click', e=>{
+  const x = e.target.closest('[data-hx]'), del = e.target.closest('[data-hdel]'), top = e.target.closest('.top');
+  if (x){ const h=hist.find(z=>z.id===x.dataset.hx); exportXLSX(lotRows(h.date,h.lots,editNote(h)), `Giandora_${h.date}.xlsx`); }
+  else if (del){ if(confirm('¿Borrar este cierre del historial?')){ hist=hist.filter(z=>z.id!==del.dataset.hdel); save(); renderHist(); } }
+  else if (top){ top.parentElement.classList.toggle('open'); }
+});
+
+const fmtStamp = iso => new Date(iso).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const editNote = h => (h.edits||[]).map(e=>`Editado ${fmtStamp(e.at)}${e.by?' por '+e.by:''}: ${e.note}`).join(' | ');
+
+/* Editar un cierre guardado: requiere nota; queda marcado para siempre */
+function editHist(id){
+  const h = hist.find(x=>x.id===id); if(!h) return;
+  const work = JSON.parse(JSON.stringify(h.lots));
+  let note = '';
+  openSheet(`<div id="hf"></div>`);
+  const box = $('#hf');
+  const draw = ()=>{
+    const list = [...work].sort(byOrder);
+    box.innerHTML = `
+      <h2>Editar cierre</h2>
+      <div class="desc">${fmtLong(h.date)} · Cambia cantidades o fechas. Con cantidad 0 se quita.</div>
+      ${list.map(l=>{ const c=cakeById(l.cake), i=work.indexOf(l); return `
+        <div class="elot ${l.qty?'':'gone'}" data-i="${i}">
+          <div class="t"><span>${esc(c.n)} <span class="pill" style="margin-left:2px">${SIZE_SHORT[l.size]}</span><span class="pill loc ${l.loc}">${LOC_IC[l.loc]}</span></span>
+            <div class="qty"><button data-q="-1">−</button><b>${l.qty}</b><button data-q="1">+</button></div></div>
+          <div style="margin-top:8px">${dateBox(l.exp,'e')}</div>
+        </div>`; }).join('')}
+      <div class="lbl">¿Por qué se edita? (obligatorio)</div>
+      <textarea class="inp" id="hNote" placeholder="Ej. Se contó mal el Red Velvet del refri">${esc(note)}</textarea>
+      <button class="btn" id="hSave">Guardar edición</button>
+      <button class="btn sec" id="cancelX">Cancelar</button>`;
+    box.querySelectorAll('.elot').forEach(card=>{ const l=work[card.dataset.i];
+      card.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ note=$('#hNote').value; l.qty=Math.max(0,l.qty+ +b.dataset.q); draw(); });
+      card.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ note=$('#hNote').value; l.exp=addDays(l.exp,+b.dataset.e); draw(); });
+      card.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ note=$('#hNote').value; l.exp=e.target.value; draw(); } };
+    });
+    $('#cancelX').onclick = closeSheet;
+    $('#hSave').onclick = ()=>{
+      note = $('#hNote').value.trim();
+      if (!note){ toast('Escribe por qué se edita'); $('#hNote').focus(); return; }
+      h.lots = work.filter(l=>l.qty>0);
+      (h.edits ||= []).push({at:new Date().toISOString(), note, by:myName()});
+      save(); closeSheet(); renderHist(); toast('Cierre editado');
+    };
+  };
+  draw();
+}
+
+/* ================= EXCEL (.xlsx sin librerías) ================= */
+const HEAD = ['Fecha cierre','Ubicación','Tamaño','Bizcocho','Cantidad','Fecha caducidad','Días restantes','Estado','Alergias','Observaciones'];
+function lotRows(date, list, obs=''){
+  return [...list].sort(byOrder).map(l=>{
+    const c=cakeById(l.cake), d=diff(date,l.exp);
+    return [ddmmyyyy(date), LOCS[l.loc], SIZES[l.size], c.n, l.qty, ddmmyyyy(l.exp), d, d<0?'Caducado':d<=1?'Por caducar':'Buen estado', c.a||'No tiene', obs];
+  });
+}
+const CRC = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+const crc32 = b => { let c=0xFFFFFFFF; for (let i=0;i<b.length;i++) c = CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zip(files){ // files: [{name, text}] — sin compresión
+  const enc = new TextEncoder(), parts=[], central=[]; let off=0;
+  for (const f of files){
+    const name=enc.encode(f.name), data=enc.encode(f.text), crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,0,true); h.setUint16(12,0x21,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true);
+    h.setUint16(26,name.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+    c.setUint16(12,0,true); c.setUint16(14,0x21,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true);
+    c.setUint16(28,name.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30+name.length+data.length;
+  }
+  const cdSize = central.reduce((s,p)=>s+p.length,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cdSize,true); e.setUint32(16,off,true);
+  const all=[...parts,...central,new Uint8Array(e.buffer)], out=new Uint8Array(all.reduce((s,p)=>s+p.length,0)); let p=0;
+  for (const a of all){ out.set(a,p); p+=a.length; } return out;
+}
+function buildXLSX(rows){
+  const x = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const col = i => String.fromCharCode(65+i);
+  const cell = (v,r,i,s) => typeof v==='number' ? `<c r="${col(i)}${r}"${s?' s="1"':''}><v>${v}</v></c>` : `<c r="${col(i)}${r}" t="inlineStr"${s?' s="1"':''}><is><t>${x(v)}</t></is></c>`;
+  const data = [HEAD,...rows].map((row,ri)=>`<row r="${ri+1}">${row.map((v,i)=>cell(v,ri+1,i,ri===0)).join('')}</row>`).join('');
+  const widths = [13,13,11,24,10,15,14,13,24,45];
+  const NS='http://schemas.openxmlformats.org';
+  return zip([
+    {name:'[Content_Types].xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {name:'_rels/.rels', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets><sheet name="Inventario" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF4A2418"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`},
+    {name:'xl/worksheets/sheet1.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData><autoFilter ref="A1:${col(HEAD.length-1)}${rows.length+1}"/></worksheet>`},
+  ]);
+}
+const isNative = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const toB64 = u8 => { let s=''; for (let i=0;i<u8.length;i+=0x8000) s += String.fromCharCode.apply(null, u8.subarray(i,i+0x8000)); return btoa(s); };
+const isCancel = err => /cancel|abort/i.test(String(err && (err.message||err.name||err)));
+
+async function exportXLSX(rows, name){
+  if (!rows.length) return toast('No hay datos para exportar');
+  const bytes = buildXLSX(rows);
+  try{
+    if (isNative()){
+      const r = await capacitorFilesystemPluginCapacitor.Filesystem.writeFile({path:name, data:toB64(bytes), directory:'CACHE'});
+      await capacitorShare.Share.share({title:name, files:[r.uri], dialogTitle:'Abrir o enviar Excel'});
+      return;
+    }
+    const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', file=new File([bytes], name, {type});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:name}); return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; a.click(); toast('Excel descargado');
+  }catch(err){ if(!isCancel(err)) toast('No se pudo exportar: '+(err.message||err)); }
+}
+async function shareText(text){
+  try{
+    if (isNative()){ await capacitorShare.Share.share({text, dialogTitle:'Enviar a proveedor'}); return; }
+    if (navigator.share){ await navigator.share({text}); return; }
+    window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+  }catch(err){ if(!isCancel(err)){ copyText(text); toast('No se pudo abrir compartir, el texto se copió: '+(err.message||err)); } }
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast('Texto copiado'); }
+  catch{ const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Texto copiado'); }
+}
+
+/* Botón atrás de Android: cierra la hoja, luego vuelve a Inventario, luego sale */
+try{ if (isNative()) capacitorApp.App.addListener('backButton', ()=>{
+  if (sheet.classList.contains('on')) closeSheet(); else if (view!=='inv') go('inv'); else capacitorApp.App.exitApp(); }); }catch{}
+
+/* ================= INICIO DE SESIÓN ================= */
+const loginBox = $('#login');
+$('#lgName').value = myName();
+$('#loginForm').onsubmit = async e=>{
+  e.preventDefault();
+  const name = $('#lgName').value.trim(), pw = $('#lgPass').value;
+  if (!name) return $('#lgName').focus();
+  if (!window.Cloud){ $('#lgErr').textContent = 'Sin conexión. Revisa el internet e intenta de nuevo.'; return; }
+  $('#lgBtn').disabled = true; $('#lgErr').textContent = '';
+  try{ localStorage.setItem('gd_name', name); await Cloud.login(pw); $('#lgPass').value=''; }
+  catch(err){ $('#lgErr').textContent = /invalid|wrong|credential|password/i.test(err.code||'') ? 'Contraseña incorrecta' : /network/i.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo entrar ('+(err.code||err.message)+')'; }
+  finally{ $('#lgBtn').disabled = false; }
+};
+window.addEventListener('cloud-auth', e=>{
+  const u = e.detail;
+  if (u){ loginBox.classList.add('hide'); if (!myName()){ loginBox.classList.remove('hide'); return; } startSync(); }
+  else { loginBox.classList.remove('hide'); lots=[]; hist=[]; custom=[]; Object.keys(remote).forEach(k=>remote[k]=new Map()); render(); }
+  updateMe();
+});
+addEventListener('online', updateMe); addEventListener('offline', updateMe);
+/* si cloud.js no carga (sin internet la primera vez) */
+setTimeout(()=>{ if(!window.Cloud) $('#lgErr').textContent = 'No se pudo conectar. Revisa el internet y vuelve a abrir la app.'; }, 8000);
+
+$('#meBtn').onclick = ()=>{
+  const ms = Object.values(sync), off = !navigator.onLine || ms.some(m=>m.fromCache);
+  openSheet(`
+    <h2>${esc(myName()||'Tu cuenta')}</h2>
+    <div class="notice ${off?'warn':'ok'}">${off ? '📴 Sin conexión. Lo que hagas se guarda en este teléfono y se sube solo cuando vuelva el internet.' : '✅ Conectado. Todos ven lo mismo al momento.'}</div>
+    ${window.Cloud && Cloud.emu ? '<div class="notice warn">Modo de PRUEBA (datos de práctica)</div>' : ''}
+    <div class="lbl">Tu nombre (aparece en lo que registras)</div>
+    <input class="inp" id="meNew" value="${esc(myName())}" maxlength="20">
+    <button class="btn sec" id="meSave">Guardar nombre</button>
+    ${installHTML()}
+    <button class="btn danger" id="meOut">Salir de la cuenta</button>`);
+  $('#meSave').onclick = ()=>{ const v=$('#meNew').value.trim(); if(!v) return; localStorage.setItem('gd_name', v); updateMe(); closeSheet(); toast('Nombre guardado'); };
+  $('#meOut').onclick = ()=>{ if(confirm('¿Salir de la cuenta en este teléfono?')){ closeSheet(); Cloud.logout(); } };
+  bindInstall();
+};
+
+/* ================= INSTALAR (Android / iPhone) ================= */
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || isNative();
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt = e; render(); });
+function installHTML(){
+  if (standalone()) return '';
+  if (installEvt) return `<div class="install"><span>📲 <b>Instala la app</b> para abrirla desde tu pantalla</span><button data-install>Instalar</button></div>`;
+  if (isIOS()) return `<div class="install"><span>📲 <b>Instálala en tu iPhone:</b> toca <b>Compartir</b> <span style="font-size:18px">⎋</span> y luego <b>“Agregar a inicio”</b></span><button data-installx>✕</button></div>`;
+  return '';
+}
+function bindInstall(){
+  document.querySelectorAll('[data-install]').forEach(b=>b.onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; render(); });
+  document.querySelectorAll('[data-installx]').forEach(b=>b.onclick=()=>{ localStorage.setItem('gd_noinstall','1'); render(); });
+}
+if ('serviceWorker' in navigator && !isNative() && location.protocol !== 'file:')
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) render(); });
+</script>
+</body>
+</html>
