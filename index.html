@@ -231,7 +231,7 @@
 
   .loc-t{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;margin:4px 0 6px}
   .grid.off .cake{opacity:.55}
-  header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .me{background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}
   .me i{width:9px;height:9px;border-radius:50%;background:#7bd88f;display:inline-block}
   .me.off i{background:#f2b84b} .me.wait i{background:#9fc6ff}
@@ -248,13 +248,51 @@
   .install b{color:var(--brand)} .install button{margin-left:auto;font-weight:800;color:var(--brand-2)}
   .xl ol{padding-left:22px;margin:6px 0} .xl li{margin:4px 0}
   .xl .warnbox{background:var(--amber-bg);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+  /* conectados */
+  .people{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;min-height:24px}
+  .people::-webkit-scrollbar{display:none}
+  .people .pp{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:99px;padding:3px 10px 3px 4px;font-size:12px;font-weight:700;animation:pop .35s ease-out}
+  .people .pp b{width:18px;height:18px;border-radius:50%;background:#7bd88f;color:#173d22;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .people .pp.adm b{background:#ffd27a;color:#5a3a00}
+  .people .lbl0{font-size:11px;opacity:.7;align-self:center;flex:0 0 auto}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  /* bitácora */
+  .tabs2{display:flex;background:#fff;border-radius:14px;padding:4px;margin-bottom:12px;gap:4px}
+  .tabs2 button{flex:1;padding:9px;border-radius:10px;font-weight:700;color:var(--muted)}
+  .tabs2 button.on{background:var(--brand);color:#fff}
+  .logday{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;margin:14px 0 6px}
+  .logi{display:flex;gap:10px;background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px;align-items:flex-start}
+  .logi time{color:var(--muted);font-size:12px;font-weight:700;min-width:40px;padding-top:2px}
+  .logi .who{font-weight:800;color:var(--brand)}
+  /* panel admin */
+  nav button.adm{display:none} body.admin nav button.adm{display:flex}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+  .tile{background:#fff;border-radius:14px;padding:12px}
+  .tile b{display:block;font-size:26px;color:var(--ink)} .tile span{font-size:12px;color:var(--muted);font-weight:700}
+  .chart{background:#fff;border-radius:14px;padding:14px 12px 8px;position:relative}
+  .vbars{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--line)}
+  .vbars .c{flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer}
+  .vbars .c i{display:block;width:100%;background:var(--brand-2);border-radius:4px 4px 0 0;min-height:2px}
+  .vbars .c:hover i,.vbars .c.on i{background:var(--brand)}
+  .xl2{display:flex;gap:2px;font-size:10px;color:var(--muted);margin-top:4px}
+  .xl2 span{flex:1;text-align:center;overflow:hidden}
+  .hbar{display:grid;grid-template-columns:minmax(0,1fr) 120px 34px;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+  .hbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar .tr{height:12px;background:#f3ebe4;border-radius:0 4px 4px 0}
+  .hbar .tr i{display:block;height:100%;background:var(--brand-2);border-radius:0 4px 4px 0}
+  .hbar .v{text-align:right;font-weight:800}
+  .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;border-radius:8px;padding:6px 9px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+  table.pt{width:100%;border-collapse:collapse;font-size:13px} table.pt td,table.pt th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  table.pt th{font-size:11px;color:var(--muted);text-transform:uppercase} table.pt td.n{text-align:right;font-weight:800}
+  .muted{color:var(--muted);font-size:13px}
   tr.sz td{background:#faf5f0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:5px 4px}
 </style>
 </head>
 <body>
 
 <header>
-  <div><h1>PASTELERÍA GIANDORA</h1><small id="hdrDate"></small></div>
+  <div style="min-width:0;flex:1"><h1>PASTELERÍA GIANDORA</h1><small id="hdrDate"></small>
+    <div class="people" id="people"></div></div>
   <button class="me wait" id="meBtn"><i></i><span id="meName">Conectando…</span></button>
 </header>
 
@@ -263,7 +301,7 @@
   <h1>GIANDORA</h1>
   <p>Inventario compartido de la tienda</p>
   <form id="loginForm" autocomplete="on">
-    <input class="inp" id="lgName" placeholder="Tu nombre" maxlength="20" autocomplete="nickname" required>
+    <input class="inp" id="lgName" placeholder="Tu nombre" maxlength="20" autocomplete="nickname" autocapitalize="words" required>
     <input class="inp" id="lgPass" type="password" placeholder="Contraseña de la tienda" autocomplete="current-password" required>
     <button class="btn" id="lgBtn" type="submit">Entrar</button>
     <div class="err" id="lgErr"></div>
@@ -285,6 +323,7 @@
   <section class="view" id="v-add"></section>
   <section class="view" id="v-rep"></section>
   <section class="view" id="v-his"></section>
+  <section class="view" id="v-pan"></section>
 </main>
 
 <nav>
@@ -293,6 +332,7 @@
   <button data-v="add" class="add" aria-label="Agregar">+</button>
   <button data-v="his"><span class="ic">🗂️</span>Historial</button>
   <button data-v="cat"><span class="ic">🍰</span>Bizcochos</button>
+  <button data-v="pan" class="adm"><span class="ic">📊</span>Panel</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -436,7 +476,49 @@ function startSync(){
   firstServerSync.done = false; gotServer.clear();
   for (const n of ['lots','hist','custom'])
     Cloud.listen(n, (docs, meta)=>applyRemote(n, docs, meta), err=>{ console.error(err); toast('⚠️ Sin permiso para leer los datos ('+err.code+')'); });
+  listenLog();
 }
+/* ================= BITÁCORA ================= */
+let logs = [];
+function logAct(act, txt, extra={}){
+  if (!window.Cloud || !Cloud.user) return;
+  const e = JSON.parse(JSON.stringify({id:uid(), at:new Date().toISOString(), by:myName(), act, txt, ...extra}));
+  Cloud.set('log', e.id, e).catch(err=>console.error(err));
+}
+const lotTxt = (l, q=l.qty) => `${q} ${cakeById(l.cake).n} ${SIZE_SHORT[l.size]} (${LOCS[l.loc]}, cad. ${ddmm(l.exp)})`;
+function listenLog(){
+  const since = toStr(new Date(Date.now() - (Cloud.isAdmin ? 35 : 2)*864e5));
+  Cloud.listenSince('log', 'at', since, docs=>{ logs = docs.sort((a,b)=>b.at.localeCompare(a.at)); if (view==='his' || view==='pan') render(); },
+    err=>console.error(err));
+}
+
+/* ================= CONECTADOS ================= */
+const devId = localStorage.getItem('gd_dev') || (localStorage.setItem('gd_dev', 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)), localStorage.getItem('gd_dev'));
+let online = [], presTimer = 0;
+const ALIVE = 150000;   // se considera conectado si dio señal en los últimos 2.5 min
+function beat(){ if (!window.Cloud || !Cloud.user || document.hidden) return;
+  Cloud.set('presence', devId, {id:devId, name:myName(), admin:Cloud.isAdmin, seen:new Date().toISOString()}).catch(()=>{}); }
+async function leavePresence(){ try{ await Cloud.del('presence', devId); }catch{} }
+function startPresence(){
+  beat(); clearInterval(presTimer); presTimer = setInterval(()=>{ beat(); renderPeople(); }, 60000);
+  Cloud.listen('presence', docs=>{ online = docs; renderPeople(); }, err=>console.error(err));
+}
+document.addEventListener('visibilitychange', ()=>{ if (!window.Cloud || !Cloud.user) return; if (document.hidden) leavePresence(); else beat(); });
+addEventListener('pagehide', ()=>{ if (window.Cloud && Cloud.user) leavePresence(); });
+function whoOnline(){
+  const now = Date.now(), seen = new Map();
+  online.filter(p=>now - Date.parse(p.seen) < ALIVE && p.name).forEach(p=>{ if(!seen.has(p.name)) seen.set(p.name, p); });
+  if (window.Cloud && Cloud.user && !document.hidden) seen.set(myName(), {name:myName(), admin:Cloud.isAdmin, me:true});
+  return [...seen.values()].sort((a,b)=>(b.me?1:0)-(a.me?1:0) || a.name.localeCompare(b.name));
+}
+function renderPeople(){
+  const box = $('#people'); if(!box) return;
+  if (!window.Cloud || !Cloud.user){ box.innerHTML=''; return; }
+  const ppl = whoOnline();
+  const key = ppl.map(p=>p.name).join('|'); if (box.dataset.k === key) return; box.dataset.k = key;
+  box.innerHTML = `<span class="lbl0">En línea:</span>` + ppl.map(p=>`<span class="pp ${p.admin?'adm':''}"><b>${esc(p.name[0].toUpperCase())}</b>${esc(p.name)}${p.me?' (tú)':''}</span>`).join('');
+}
+
 function updateMe(){
   const b = $('#meBtn'); if(!b) return;
   const ms = Object.values(sync), off = !navigator.onLine || ms.some(m=>m.fromCache), wait = ms.some(m=>m.pending);
@@ -492,6 +574,7 @@ function render(){
   if (view==='add' || view==='cat') renderAdd();
   if (view==='rep') renderRep();
   if (view==='his') renderHist();
+  if (view==='pan') renderPanel();
 }
 
 /* ================= INVENTARIO ================= */
@@ -538,8 +621,8 @@ $('#lots').addEventListener('click', e=>{
   const t = e.target.closest('[data-dec],[data-inc],[data-edit]'); if(!t) return;
   if (t.dataset.edit) return editLot(t.dataset.edit);
   const id = t.dataset.dec || t.dataset.inc, l = lots.find(x=>x.id===id);
-  if (t.dataset.inc) l.qty++;
-  else { l.qty--; toast(`Se vendió 1 ${cakeById(l.cake).n}`); if (l.qty<=0){ lots = lots.filter(x=>x.id!==id); toast(`${cakeById(l.cake).n} agotado`); } }
+  if (t.dataset.inc){ l.qty++; logAct('inc', `Sumó 1: ${lotTxt(l,1)}`); }
+  else { l.qty--; logAct('sell', `Vendió 1: ${lotTxt(l,1)}`); toast(`Se vendió 1 ${cakeById(l.cake).n}`); if (l.qty<=0){ lots = lots.filter(x=>x.id!==id); toast(`${cakeById(l.cake).n} agotado`); } }
   save(); renderInv();
 });
 
@@ -565,13 +648,16 @@ function purgeSheet(){
     <button class="hold" id="hold"><i></i><span>Mantén presionado para retirar<small>3 segundos</small></span></button>
     <button class="btn sec" id="cancelX">Cancelar</button>`);
   $('#cancelX').onclick = closeSheet;
-  holdButton($('#hold'), 3000, ()=>{ lots = lots.filter(l=>status(l.exp).k!=='r'); save(); closeSheet(); render(); toast(`${n} caducados retirados`); });
+  holdButton($('#hold'), 3000, ()=>{
+    logAct('purge', `Retiró ${n} caducados: ${exp.map(l=>lotTxt(l)).join('; ')}`, {items: exp.map(l=>({cake:l.cake,size:l.size,loc:l.loc,qty:l.qty,exp:l.exp}))});
+    lots = lots.filter(l=>status(l.exp).k!=='r'); save(); closeSheet(); render(); toast(`${n} caducados retirados`); });
 }
 
 /* Historial: ¿el inventario actual ya está guardado como cierre de hoy? */
 const snap = list => JSON.stringify(list.map(l=>[l.cake,l.size,l.loc,l.exp,l.qty]).sort());
 const savedToday = () => { const h = hist.find(h=>h.date===today()); return !!h && snap(h.lots)===snap(lots); };
 function saveClosing(){
+  logAct('close', `Guardó el cierre de hoy (${lots.reduce((s,l)=>s+l.qty,0)} bizcochos)`);
   hist = hist.filter(h=>h.date!==today());
   hist.unshift({id:uid(), date:today(), at:new Date().toISOString(), by:myName(), lots:JSON.parse(JSON.stringify(lots))});
   save();
@@ -591,7 +677,7 @@ function wipeSheet(){
             <button class="hold" id="wipeOnly" style="padding:16px 10px;font-size:16px"><i></i><span>Vaciar sin guardar<small>mantén 3 segundos</small></span></button>`}
     <button class="btn sec" id="cancelX">Cancelar</button>`);
   $('#cancelX').onclick = closeSheet;
-  const wipe = msg => { lots = []; save(); closeSheet(); render(); toast(msg); };
+  const wipe = msg => { logAct('wipe', `Vació el inventario (${n} bizcochos)`); lots = []; save(); closeSheet(); render(); toast(msg); };
   holdButton($('#wipeOnly'), 3000, ()=>wipe('Inventario vaciado'));
   const sw = $('#saveWipe'); if (sw) holdButton(sw, 2500, ()=>{ saveClosing(); wipe('Cierre guardado e inventario vaciado'); });
 }
@@ -724,6 +810,7 @@ function seasonForm(edit){
         a: st.al.join(' / '), until: st.noUntil ? '' : st.until, season: true, c: '#e8590c' };
       custom = edit ? custom.map(x=>x.id===c.id?c:x) : [c, ...custom];
       try{ saveCustom(); }catch(err){ toast('No hay espacio para la foto, intenta con otra'); return; }
+      logAct('season', `${edit?'Editó':'Creó'} el bizcocho de temporada ${n}`);
       closeSheet(); render(); toast(`🍂 ${n} ${edit?'actualizado':'agregado'}`);
     };
     const del=$('#sDel'); if(del) del.onclick=()=>{
@@ -731,7 +818,7 @@ function seasonForm(edit){
       if (!confirm(used ? 'Este bizcocho tiene registros en el inventario. ¿Eliminarlo de todas formas? (los registros se quedan)' : '¿Eliminar este bizcocho de temporada?')) return;
       if (used || SEASON_SEED.some(x=>x.id===edit.id) || hist.some(h=>h.lots.some(l=>l.cake===edit.id))) { edit.until = addDays(today(),-1); custom = custom.map(x=>x.id===edit.id?{...edit, hidden:true}:x); }
       else custom = custom.filter(x=>x.id!==edit.id);
-      saveCustom(); closeSheet(); render(); toast('Bizcocho eliminado'); };
+      saveCustom(); logAct('season', `Eliminó el bizcocho de temporada ${edit.n}`); closeSheet(); render(); toast('Bizcocho eliminado'); };
   };
   draw();
 }
@@ -775,6 +862,7 @@ function newForm(cakeId){
     $('#saveLot').onclick = ()=>{
       lastSize = st.size;
       st.rows.forEach(r=>addLot({cake:cakeId, size:st.size, loc:st.loc, exp:r.exp, qty:r.qty}));
+      logAct('add', `Agregó ${st.rows.map(r=>lotTxt({cake:cakeId,size:st.size,loc:st.loc,exp:r.exp}, r.qty)).join('; ')}`);
       save(); closeSheet(); render();
       toast(`✔ ${total()} × ${c.n} (${SIZE_SHORT[st.size]}) en ${LOCS[st.loc]}`);
     };
@@ -819,6 +907,7 @@ function editLot(id){
 
       <button class="btn danger" id="delLot">Eliminar este registro</button>`;
     $('#sell').onclick = ()=>{
+      logAct('sell', `Vendió 1: ${lotTxt(l,1)}`);
       l.qty--;
       if (l.qty<=0){ lots=lots.filter(x=>x!==l); closeSheet(); return done(`Se vendió el último ${c.n}`); }
       st.qty = l.qty; done(`Se vendió 1 ${c.n}`); draw();
@@ -826,6 +915,7 @@ function editLot(id){
     box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{st.move+= +b.dataset.mv; draw();});
     $('#move').onclick = ()=>{
       const n = st.move;
+      logAct('move', `Movió ${lotTxt(l,n)} a ${LOCS[other]}`);
       l.qty -= n; addLot({cake:l.cake, size:l.size, loc:other, exp:l.exp, qty:n, by:l.by});
       if (l.qty<=0) lots = lots.filter(x=>x!==l);
       closeSheet(); done(`${n} ${c.n} movido${n>1?'s':''} a ${LOCS[other]}`);
@@ -837,12 +927,13 @@ function editLot(id){
       box.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ st.exp=e.target.value; draw(); } };
       box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{st.qty=Math.max(1,st.qty+ +b.dataset.q);draw();});
       $('#saveFix').onclick=()=>{
+        logAct('fix', `Corrigió ${lotTxt(l)} → ${st.qty} ${SIZE_SHORT[st.size]}, cad. ${ddmm(st.exp)}`);
         lots = lots.filter(x=>x!==l);
         addLot({cake:l.cake, size:st.size, loc:l.loc, exp:st.exp, qty:st.qty, by:l.by, at:l.at});
         closeSheet(); done('Corrección guardada');
       };
     }
-    $('#delLot').onclick = ()=>{ if(confirm('¿Eliminar este registro?')){ lots=lots.filter(x=>x!==l); closeSheet(); done('Registro eliminado'); } };
+    $('#delLot').onclick = ()=>{ if(confirm('¿Eliminar este registro?')){ logAct('del', `Eliminó el registro ${lotTxt(l)}`); lots=lots.filter(x=>x!==l); closeSheet(); done('Registro eliminado'); } };
   };
   draw();
 }
@@ -916,6 +1007,81 @@ function renderRep(){
   $('#close').onclick = saveSheet;
 }
 
+/* ================= PANEL DEL SUPERVISOR (solo ADMIN) ================= */
+const hhmm = iso => new Date(iso).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+function renderPanel(){
+  if (!window.Cloud || !Cloud.isAdmin){ $('#v-pan').innerHTML = ''; return; }
+  const sum = a => a.reduce((s,l)=>s+l.qty,0);
+  const cnt = {r:0,a:0,g:0}; lots.forEach(l=>cnt[status(l.exp).k]+=l.qty);
+  const hToday = hist.find(h=>h.date===today());
+  // sobrante por cierre (últimos 14 cierres, de más viejo a más nuevo)
+  const last = hist.slice(0,14).reverse();
+  const maxT = Math.max(1, ...last.map(h=>sum(h.lots)));
+  // bizcochos que más sobran (promedio por cierre)
+  const agg = {};
+  last.forEach(h=>h.lots.forEach(l=>{ const k=l.cake+'|'+l.size; agg[k]=(agg[k]||0)+l.qty; }));
+  const top = Object.entries(agg).map(([k,v])=>[k, v/Math.max(1,last.length)]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxA = Math.max(0.01, ...top.map(x=>x[1]));
+  // retirados por caducados (últimos 30 días, de la bitácora)
+  const since30 = toStr(new Date(Date.now()-30*864e5));
+  const ret = {}; let retT = 0;
+  logs.filter(e=>e.act==='purge' && e.at>=since30).forEach(e=>(e.items||[]).forEach(i=>{ const k=i.cake+'|'+i.size; ret[k]=(ret[k]||0)+i.qty; retT+=i.qty; }));
+  const retL = Object.entries(ret).sort((a,b)=>b[1]-a[1]).slice(0,8), maxR = Math.max(1, ...retL.map(x=>x[1]));
+  // actividad por persona (7 días)
+  const since7 = toStr(new Date(Date.now()-7*864e5)), act = {};
+  logs.filter(e=>e.at>=since7 && !['login','logout'].includes(e.act)).forEach(e=>{ const a = act[e.by||'?'] ||= {n:0,last:''}; a.n++; if(e.at>a.last) a.last=e.at; });
+  const actL = Object.entries(act).sort((a,b)=>b[1].n-a[1].n);
+  const nm = k => { const [id,z]=k.split('|'); return `${cakeById(id).n} ${SIZE_SHORT[z]}`; };
+  const hbars = (list, max, fmtV) => list.length ? list.map(([k,v])=>`<div class="hbar" title="${esc(nm(k))}: ${fmtV(v)}"><span class="t">${esc(nm(k))}</span><span class="tr"><i style="width:${Math.max(2,v/max*100)}%"></i></span><span class="v">${fmtV(v)}</span></div>`).join('') : '<div class="muted">Todavía no hay datos.</div>';
+
+  $('#v-pan').innerHTML = `
+    <div class="section-t" style="margin-top:4px">Ahora mismo</div>
+    <div class="tiles">
+      <div class="tile"><b>${sum(lots)}</b><span>En inventario</span></div>
+      <div class="tile"><b>${whoOnline().length}</b><span>Conectados</span></div>
+      <div class="tile"><b style="color:var(--red)">${cnt.r}</b><span>⛔ Caducados</span></div>
+      <div class="tile"><b style="color:#a06000">${cnt.a}</b><span>⚠️ Por caducar</span></div>
+    </div>
+    <div class="notice ${hToday?'ok':'warn'}">${hToday ? `✅ Cierre de hoy guardado${hToday.by?' por '+esc(hToday.by):''} a las ${hhmm(hToday.at)}` : '⏳ El cierre de hoy todavía no se guarda'}</div>
+
+    <div class="section-t">Sobrante al cierre · últimos ${last.length} cierres</div>
+    <div class="chart" id="sobr">
+      ${last.length ? `<div class="muted" style="margin-bottom:6px">Máximo: ${maxT} bizcochos</div>
+      <div class="vbars">${last.map(h=>{ const t=sum(h.lots), bad=h.lots.filter(l=>diff(h.date,l.exp)<0).reduce((s,l)=>s+l.qty,0);
+        return `<div class="c" data-tip="${fmt(h.date)}: ${t} bizcochos${bad?` · ${bad} caducados`:''}" aria-label="${fmt(h.date)}: ${t}"><i style="height:${Math.max(1.5,t/maxT*100)}%"></i></div>`; }).join('')}</div>
+      <div class="xl2">${last.map((h,i)=>`<span>${i%2===last.length%2?'':ddmm(h.date)}</span>`).join('')}</div>` : '<div class="muted">Todavía no hay cierres guardados.</div>'}
+      <div class="tip" id="tip"></div>
+    </div>
+
+    <div class="section-t">Los que más sobran · promedio por cierre</div>
+    <div class="chart">${hbars(top, maxA, v=>v.toFixed(1))}</div>
+
+    <div class="section-t">Retirados por caducar · últimos 30 días${retT?` · ${retT} en total`:''}</div>
+    <div class="chart">${hbars(retL, maxR, v=>v)}</div>
+
+    <div class="section-t">Actividad por persona · últimos 7 días</div>
+    <div class="chart">${actL.length ? `<table class="pt"><tr><th>Nombre</th><th>Último movimiento</th><th style="text-align:right">Mov.</th></tr>
+      ${actL.map(([n,a])=>`<tr><td><b>${esc(n)}</b></td><td>${fmt(toStr(new Date(a.last)))} ${hhmm(a.last)}</td><td class="n">${a.n}</td></tr>`).join('')}</table>` : '<div class="muted">Sin movimientos.</div>'}</div>
+
+    <div class="section-t">Cierres guardados</div>
+    <div class="chart">${hist.length ? `<table class="pt"><tr><th>Fecha</th><th>Guardó</th><th>Hora</th><th style="text-align:right">Total</th></tr>
+      ${hist.slice(0,14).map(h=>`<tr><td>${fmt(h.date)}${(h.edits||[]).length?' <span class="edtag">EDITADO</span>':''}</td><td>${esc(h.by||'—')}</td><td>${h.at?hhmm(h.at):'—'}</td><td class="n">${sum(h.lots)}</td></tr>`).join('')}</table>` : '<div class="muted">Sin cierres.</div>'}</div>
+
+    <div class="section-t">Bitácora completa · últimos 30 días</div>
+    ${logList(logs.filter(e=>e.at>=since30))}`;
+
+  // tooltip de la gráfica de barras
+  const ch = $('#sobr'), tip = $('#tip');
+  if (ch) ch.querySelectorAll('[data-tip]').forEach(c=>{
+    const show = ()=>{ ch.querySelectorAll('.c.on').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+      const r = c.getBoundingClientRect(), R = ch.getBoundingClientRect();
+      tip.textContent = c.dataset.tip; tip.style.display='block';
+      tip.style.left = Math.min(R.width-70, Math.max(70, r.left - R.left + r.width/2))+'px'; tip.style.top = (r.top - R.top + r.height - c.firstElementChild.offsetHeight)+'px'; };
+    c.addEventListener('pointerenter', show); c.addEventListener('click', show);
+    c.addEventListener('pointerleave', ()=>{ c.classList.remove('on'); tip.style.display='none'; });
+  });
+}
+
 /* ================= CALCULADORA (Excel del supervisor, hoja REFUGIO) ================= */
 function calcSheet(){
   const r = ExcelMap.build(lots);
@@ -944,9 +1110,22 @@ function calcSheet(){
 }
 
 /* ================= HISTORIAL ================= */
+let histTab = 'c';
+const tabs2 = () => `<div class="tabs2"><button data-ht="c" class="${histTab==='c'?'on':''}">🗂️ Cierres</button><button data-ht="m" class="${histTab==='m'?'on':''}">🕘 Movimientos</button></div>`;
+function logList(list){
+  if (!list.length) return '<div class="empty">Sin movimientos todavía.</div>';
+  let html = '', day = '';
+  for (const e of list){
+    const ld = toStr(new Date(e.at)), d = ld === today() ? 'Hoy' : fmtLong(ld);
+    if (d !== day){ html += `<div class="logday">${d}</div>`; day = d; }
+    html += `<div class="logi"><time>${new Date(e.at).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}</time><div><span class="who">${esc(e.by||'?')}</span> ${esc(e.txt)}</div></div>`;
+  }
+  return html;
+}
 function renderHist(){
-  if (!hist.length){ $('#v-his').innerHTML = `<div class="empty"><div class="big">🗂️</div><p><b>Sin cierres guardados</b></p><p>En la pestaña <b>Cierre</b> toca “Guardar cierre en historial” al final del día.</p></div>`; return; }
-  $('#v-his').innerHTML = `<button class="btn" id="xlsAll" style="margin-top:0;margin-bottom:14px">📊 Exportar todo el historial a Excel</button>` +
+  if (histTab==='m'){ $('#v-his').innerHTML = tabs2() + `<div class="muted">Lo que se hizo hoy y ayer, con quién y a qué hora.</div>` + logList(logs.filter(e=>e.act!=='login'&&e.act!=='logout' || Cloud.isAdmin)); return; }
+  if (!hist.length){ $('#v-his').innerHTML = tabs2() + `<div class="empty"><div class="big">🗂️</div><p><b>Sin cierres guardados</b></p><p>En la pestaña <b>Cierre</b> toca “Guardar cierre en historial” al final del día.</p></div>`; return; }
+  $('#v-his').innerHTML = tabs2() + `<button class="btn" id="xlsAll" style="margin-top:0;margin-bottom:14px">📊 Exportar todo el historial a Excel</button>` +
     hist.map(h=>{ const total=h.lots.reduce((s,l)=>s+l.qty,0);
       const bad = h.lots.filter(l=>diff(h.date,l.exp)<0).reduce((s,l)=>s+l.qty,0);
       const eds = h.edits||[];
@@ -962,9 +1141,10 @@ function renderHist(){
   $('#xlsAll').onclick = ()=>exportXLSX(hist.slice().reverse().flatMap(h=>lotRows(h.date,h.lots,editNote(h))), `Giandora_historial_${today()}.xlsx`);
 }
 $('#v-his').addEventListener('click', e=>{
+  const tb = e.target.closest('[data-ht]'); if (tb){ histTab = tb.dataset.ht; renderHist(); return; }
   const x = e.target.closest('[data-hx]'), del = e.target.closest('[data-hdel]'), top = e.target.closest('.top');
   if (x){ const h=hist.find(z=>z.id===x.dataset.hx); exportXLSX(lotRows(h.date,h.lots,editNote(h)), `Giandora_${h.date}.xlsx`); }
-  else if (del){ if(confirm('¿Borrar este cierre del historial?')){ hist=hist.filter(z=>z.id!==del.dataset.hdel); save(); renderHist(); } }
+  else if (del){ if(confirm('¿Borrar este cierre del historial?')){ const hd=hist.find(z=>z.id===del.dataset.hdel); if(hd) logAct('hdel', `Borró el cierre del ${ddmm(hd.date)}`); hist=hist.filter(z=>z.id!==del.dataset.hdel); save(); renderHist(); } }
   else if (top){ top.parentElement.classList.toggle('open'); }
 });
 
@@ -1003,6 +1183,7 @@ function editHist(id){
       note = $('#hNote').value.trim();
       if (!note){ toast('Escribe por qué se edita'); $('#hNote').focus(); return; }
       h.lots = work.filter(l=>l.qty>0);
+      logAct('hedit', `Editó el cierre del ${ddmm(h.date)}: ${note}`);
       (h.edits ||= []).push({at:new Date().toISOString(), note, by:myName()});
       save(); closeSheet(); renderHist(); toast('Cierre editado');
     };
@@ -1100,14 +1281,18 @@ $('#loginForm').onsubmit = async e=>{
   if (!name) return $('#lgName').focus();
   if (!window.Cloud){ $('#lgErr').textContent = 'Sin conexión. Revisa el internet e intenta de nuevo.'; return; }
   $('#lgBtn').disabled = true; $('#lgErr').textContent = '';
-  try{ localStorage.setItem('gd_name', name); await Cloud.login(pw); $('#lgPass').value=''; }
+  try{ localStorage.setItem('gd_name', name); await Cloud.login(name, pw); $('#lgPass').value=''; logAct('login', name==='ADMIN' ? 'Entró como ADMIN' : 'Entró a la app'); }
   catch(err){ $('#lgErr').textContent = /invalid|wrong|credential|password/i.test(err.code||'') ? 'Contraseña incorrecta' : /network/i.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo entrar ('+(err.code||err.message)+')'; }
   finally{ $('#lgBtn').disabled = false; }
 };
 window.addEventListener('cloud-auth', e=>{
   const u = e.detail;
-  if (u){ loginBox.classList.add('hide'); if (!myName()){ loginBox.classList.remove('hide'); return; } startSync(); }
-  else { loginBox.classList.remove('hide'); lots=[]; hist=[]; custom=[]; Object.keys(remote).forEach(k=>remote[k]=new Map()); render(); }
+  document.body.classList.toggle('admin', !!(u && Cloud.isAdmin));
+  if (u){ loginBox.classList.add('hide'); if (!myName()){ loginBox.classList.remove('hide'); return; }
+    if (Cloud.isAdmin) localStorage.setItem('gd_name','ADMIN');
+    else if (myName()==='ADMIN') localStorage.setItem('gd_name','');
+    startSync(); startPresence(); }
+  else { loginBox.classList.remove('hide'); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
   updateMe();
 });
 addEventListener('online', updateMe); addEventListener('offline', updateMe);
@@ -1125,8 +1310,9 @@ $('#meBtn').onclick = ()=>{
     <button class="btn sec" id="meSave">Guardar nombre</button>
     ${installHTML()}
     <button class="btn danger" id="meOut">Salir de la cuenta</button>`);
-  $('#meSave').onclick = ()=>{ const v=$('#meNew').value.trim(); if(!v) return; localStorage.setItem('gd_name', v); updateMe(); closeSheet(); toast('Nombre guardado'); };
-  $('#meOut').onclick = ()=>{ if(confirm('¿Salir de la cuenta en este teléfono?')){ closeSheet(); Cloud.logout(); } };
+  $('#meSave').onclick = ()=>{ const v=$('#meNew').value.trim(); if(!v) return;
+    if ((v==='ADMIN') !== Cloud.isAdmin) return toast(Cloud.isAdmin ? 'La cuenta ADMIN no cambia de nombre' : 'Para entrar como ADMIN sal de la cuenta y entra con su contraseña'); localStorage.setItem('gd_name', v); updateMe(); closeSheet(); toast('Nombre guardado'); };
+  $('#meOut').onclick = async ()=>{ if(confirm('¿Salir de la cuenta en este teléfono?')){ closeSheet(); logAct('logout','Salió de la app'); await leavePresence(); Cloud.logout(); } };
   bindInstall();
 };
 

@@ -4,10 +4,11 @@ import { initializeApp } from './lib/firebase/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, connectAuthEmulator }
   from './lib/firebase/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache,
-         collection, doc, onSnapshot, writeBatch, connectFirestoreEmulator }
+         collection, doc, onSnapshot, writeBatch, setDoc, deleteDoc, query, where, connectFirestoreEmulator }
   from './lib/firebase/firebase-firestore.js';
 
 const STORE_EMAIL = 'refugio@giandora.app';   // usuario de la tienda (la contraseña la saben los compañeros)
+const ADMIN_EMAIL = 'admin@giandora.app';     // cuenta ADMIN del supervisor (con su propia contraseña)
 const BASE = ['tiendas', 'refugio'];          // todo vive en tiendas/refugio/{lots|hist|custom}
 const NAMES = ['lots', 'hist', 'custom'];
 
@@ -35,7 +36,9 @@ let unsubs = [];
 const Cloud = {
   emu,
   user: null,
-  login: pw => signInWithEmailAndPassword(auth, STORE_EMAIL, pw),
+  get isAdmin() { return !!this.user && this.user.email === ADMIN_EMAIL; },
+  /* el nombre ADMIN (en mayúsculas) entra con la cuenta del supervisor */
+  login: (name, pw) => signInWithEmailAndPassword(auth, name === 'ADMIN' ? ADMIN_EMAIL : STORE_EMAIL, pw),
   logout: () => signOut(auth),
 
   /* Escucha una colección. cb(docs, {fromCache, pending}) */
@@ -45,6 +48,13 @@ const Cloud = {
     }, onErr);
     unsubs.push(un);
   },
+  /* Escucha solo los documentos con campo >= desde (p. ej. bitácora de los últimos días) */
+  listenSince(name, field, since, cb, onErr) {
+    const un = onSnapshot(query(col(name), where(field, '>=', since)), snap => cb(snap.docs.map(d => d.data())), onErr);
+    unsubs.push(un); return un;
+  },
+  set: (name, id, data) => setDoc(doc(db, ...BASE, name, id), data),
+  del: (name, id) => deleteDoc(doc(db, ...BASE, name, id)),
   stopAll() { unsubs.forEach(u => u()); unsubs = []; },
 
   /* ops: [['set', id, data] | ['del', id]] — en lotes de 400 */

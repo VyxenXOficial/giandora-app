@@ -1,7 +1,7 @@
 /* Guarda la app en el teléfono para que abra rápido y funcione sin internet.
    Los datos NO pasan por aquí: Firebase se encarga de guardarlos y sincronizarlos.
    Al publicar una versión nueva, cambia VERSION para que todos la reciban. */
-const VERSION = 'giandora-web-1';
+const VERSION = 'giandora-web-2';
 const SHELL = ['./', 'index.html', 'cloud.js', 'excel-map.js', 'firebase-config.js', 'manifest.webmanifest',
   'lib/core.js', 'lib/synapse.js', 'lib/share.js', 'lib/filesystem.js', 'lib/app.js',
   'lib/firebase/firebase-app.js', 'lib/firebase/firebase-auth.js', 'lib/firebase/firebase-firestore.js',
