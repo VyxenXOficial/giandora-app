@@ -1,9 +1,9 @@
 /* Guarda la app en el teléfono para que abra rápido y funcione sin internet.
    Los datos NO pasan por aquí: Firebase se encarga de guardarlos y sincronizarlos.
    Al publicar una versión nueva, cambia VERSION para que todos la reciban. */
-const VERSION = 'giandora-web-4';
+const VERSION = 'giandora-web-5';
 const FOTOS = 'giandora-fotos-1';   // las fotos casi no cambian: se guardan aparte y no se vuelven a bajar
-const SHELL = ['./', 'index.html', 'cloud.js', 'excel-map.js', 'fotos.js', 'ticket.js', 'firebase-config.js', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'cloud.js', 'excel-map.js', 'fotos.js', 'ticket.js', 'avatares.js', 'firebase-config.js', 'manifest.webmanifest',
   'lib/core.js', 'lib/synapse.js', 'lib/share.js', 'lib/filesystem.js', 'lib/app.js',
   'lib/firebase/firebase-app.js', 'lib/firebase/firebase-auth.js', 'lib/firebase/firebase-firestore.js',
   'icons/icon-192.png', 'icons/apple-touch-icon.png'];

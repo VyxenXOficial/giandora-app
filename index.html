@@ -254,6 +254,14 @@
   .people .pp{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:99px;padding:3px 10px 3px 4px;font-size:12px;font-weight:700;animation:pop .35s ease-out}
   .people .pp b{width:18px;height:18px;border-radius:50%;background:#7bd88f;color:#173d22;display:flex;align-items:center;justify-content:center;font-size:10px}
   .people .pp.adm b{background:#ffd27a;color:#5a3a00}
+  .people .pp b{width:24px;height:24px;overflow:hidden;background:#fff} .people .pp.adm b{background:#ffe3ad} .people .pp.zz{opacity:.65}
+  body.escena .people{display:none}   /* en celular los nombres salen en el escenario */
+  .member .av.pj{background:#fff;border:2px solid var(--line);overflow:hidden}
+  .pjs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 4px}
+  .pjs button{border:2px solid var(--line);border-radius:14px;background:#fff;padding:6px 2px;font-size:11px;font-weight:700;min-width:0} .pjs button i{display:block;height:74px;width:54px;margin:0 auto 3px;font-style:normal}
+  .pjr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0} .pjr button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:6px 10px;font-size:13px;font-weight:700;text-align:left}
+  .pjr svg{width:42px;height:36px;flex:0 0 42px} .pjr b{margin-left:auto;color:var(--green);font-size:17px} .pjr button.on{border-color:var(--green);background:#eaf7ee}
+  .pjs button.on{border-color:var(--green);background:#eaf7ee;box-shadow:0 0 0 1px var(--green)}
   .people .lbl0{font-size:11px;opacity:.7;align-self:center;flex:0 0 auto}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
   /* bitácora */
@@ -377,7 +385,9 @@
     <div class="people" id="people"></div></div>
   <button class="me wait" id="meBtn"><i></i><span id="meName">Conectando…</span></button>
 </header>
+<div id="escena" aria-hidden="true" style="display:none"></div>
 
+<div id="patio" aria-hidden="true"></div>
 <div class="login" id="login">
   <img src="icons/icon-192.png" alt="">
   <h1>GIANDORA</h1>
@@ -444,6 +454,7 @@
 <script src="excel-map.js"></script>
 <script src="fotos.js"></script>
 <script src="ticket.js"></script>
+<script src="avatares.js"></script>
 <script type="module" src="cloud.js"></script>
 <script>
 /* ================= CATÁLOGO ================= */
@@ -609,27 +620,67 @@ function listenLog(){
 const devId = localStorage.getItem('gd_dev') || (localStorage.setItem('gd_dev', 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)), localStorage.getItem('gd_dev'));
 let online = [], presTimer = 0;
 const ALIVE = 150000;   // se considera conectado si dio señal en los últimos 2.5 min
-function beat(){ if (!window.Cloud || !Cloud.user || document.hidden) return;
-  Cloud.set('presence', devId, {id:devId, name:myName(), admin:Cloud.isAdmin, seen:new Date().toISOString()}).catch(()=>{}); }
+const AFK = 180000, FUERA = 600000;   // sin tocar nada 3 min: se duerme · 10 min con la app escondida: se va
+let lastAct = Date.now(), hidAt = 0, closing = false, wasAfk = false, avs = new Map();
+let actSent = '', actTimer = 0;
+/* qué está contando ahora mismo: sus compañeros ven el refri o la vitrina detrás de su personaje */
+const myAct = () => view==='add' && LOCS[addLoc] && !amAfk() ? addLoc : '';
+function syncAct(){ clearTimeout(actTimer); if (window.Cloud && Cloud.user && myAct()!==actSent) actTimer = setTimeout(()=>{ if (Cloud.user && myAct()!==actSent){ beat(); renderPeople(); } }, 500); }
+const amAfk = () => document.hidden || Date.now() - lastAct > AFK;
+/* El personaje de cada quien se guarda en presence/av_<nombre>: así lo sigue en cualquier aparato */
+const avId = n => 'av_' + n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const avatarOf = n => avs.get(avId(n)) || Avatares.porNombre(n);   // 'michi' o con uniforme: 'michi.mg' (m mandil, g gorra)
+function beat(){ if (!window.Cloud || !Cloud.user || closing || !myName()) return;
+  if (document.hidden && hidAt && Date.now() - hidAt > FUERA) return leavePresence();
+  wasAfk = amAfk(); actSent = myAct();
+  Cloud.set('presence', devId, {id:devId, name:myName(), admin:Cloud.isAdmin, afk:wasAfk, act:actSent, seen:new Date().toISOString()}).catch(()=>{}); }
 async function leavePresence(){ try{ await Cloud.del('presence', devId); }catch{} }
 function startPresence(){
-  beat(); clearInterval(presTimer); presTimer = setInterval(()=>{ beat(); renderPeople(); }, 60000);
-  Cloud.listen('presence', docs=>{ online = docs; renderPeople(); }, err=>console.error(err));
+  lastAct = Date.now(); beat(); clearInterval(presTimer); presTimer = setInterval(()=>{ beat(); renderPeople(); }, 60000);
+  Cloud.listen('presence', (docs, meta)=>{ online = docs.filter(d=>d.seen); avs = new Map(docs.filter(d=>d.avatar).map(d=>[d.id, d.avatar + (d.ropa ? '.'+d.ropa : '')])); renderPeople(); askAvatar(meta); }, err=>console.error(err));
 }
-document.addEventListener('visibilitychange', ()=>{ if (!window.Cloud || !Cloud.user) return; if (document.hidden) leavePresence(); else beat(); });
-addEventListener('pagehide', ()=>{ if (window.Cloud && Cloud.user) leavePresence(); });
+/* se duerme si nadie toca la pantalla y despierta al primer toque */
+function checkAfk(){ if (window.Cloud && Cloud.user && amAfk() !== wasAfk){ beat(); renderPeople(); } }
+setInterval(checkAfk, 10000);
+['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(t=>addEventListener(t, ()=>{ lastAct = Date.now(); if (wasAfk) checkAfk(); }, {passive:true, capture:true}));
+document.addEventListener('visibilitychange', ()=>{ hidAt = document.hidden ? Date.now() : 0; if (!document.hidden) lastAct = Date.now(); if (window.Cloud && Cloud.user){ beat(); renderPeople(); } });
+addEventListener('pagehide', ()=>{ closing = true; if (window.Cloud && Cloud.user) leavePresence(); });
+addEventListener('pageshow', e=>{ closing = false; if (e.persisted) beat(); });
 function whoOnline(){
   const now = Date.now(), seen = new Map();
-  online.filter(p=>now - Date.parse(p.seen) < ALIVE && p.name).forEach(p=>{ if(!seen.has(p.name)) seen.set(p.name, p); });
-  if (window.Cloud && Cloud.user && !document.hidden) seen.set(myName(), {name:myName(), admin:Cloud.isAdmin, me:true});
-  return [...seen.values()].sort((a,b)=>(b.me?1:0)-(a.me?1:0) || a.name.localeCompare(b.name));
+  /* con varios aparatos, basta que en uno esté despierto */
+  online.filter(p=>now - Date.parse(p.seen) < ALIVE && p.name && p.id !== devId).forEach(p=>{ const q = seen.get(p.name); if(!q || (q.afk && !p.afk) || (!q.act && p.act && !p.afk)) seen.set(p.name, {name:p.name, admin:p.admin, afk:!!p.afk, act:p.act||''}); });
+  if (window.Cloud && Cloud.user && myName()){ const q = seen.get(myName()); seen.set(myName(), {name:myName(), admin:Cloud.isAdmin, me:true, afk:amAfk() && (!q || q.afk), act:myAct() || (q&&q.act) || ''}); }
+  return [...seen.values()].map(p=>({...p, avatar:avatarOf(p.name)})).sort((a,b)=>(b.me?1:0)-(a.me?1:0) || a.name.localeCompare(b.name));
 }
 function renderPeople(){
   const box = $('#people'); if(!box) return;
-  if (!window.Cloud || !Cloud.user){ box.innerHTML=''; return; }
-  const ppl = whoOnline();
-  const key = ppl.map(p=>p.name).join('|'); if (box.dataset.k === key) return; box.dataset.k = key;
-  box.innerHTML = `<span class="lbl0">En línea:</span>` + ppl.map(p=>`<span class="pp ${p.admin?'adm':''}"><b>${esc(p.name[0].toUpperCase())}</b>${esc(p.name)}${p.me?' (tú)':''}</span>`).join('');
+  const ppl = window.Cloud && Cloud.user ? whoOnline() : [];
+  patio.update(ppl); escena.update(ppl);
+  const key = ppl.map(p=>p.name+p.avatar+p.afk).join('|'); if (box.dataset.k === key) return; box.dataset.k = key;
+  box.innerHTML = ppl.length ? `<span class="lbl0">En línea:</span>` + ppl.map(p=>`<span class="pp ${p.admin?'adm':''} ${p.afk?'zz':''}"><b>${Avatares.cara(p.avatar, p.afk)}</b>${esc(p.name)}${p.me?' (tú)':''}${p.afk?' 💤':''}</span>`).join('') : '';
+}
+/* elegir personaje */
+const ROPA = {m:'Mandil Giandora', g:'Gorra Giandora'};
+const pjHTML = () => `<div id="pjBox">${pjIn()}</div>`;
+function pjIn(){ const [mine, ropa=''] = avatarOf(myName()).split('.');
+  return `<div class="pjs">${Avatares.LISTA.map(a=>`<button type="button" data-pj="${a.id}" class="${a.id===mine?'on':''}"><i>${Avatares.html(a.id+'.'+ropa)}</i>${a.n}</button>`).join('')}</div>
+    <div class="pjr">${Object.keys(ROPA).map(k=>`<button type="button" data-ropa="${k}" class="${ropa.includes(k)?'on':''}" aria-pressed="${ropa.includes(k)}"><svg viewBox="${k==='m'?'26 74 68 54':'22 -18 76 60'}"><use href="#${k==='m'?'avMandil':'avGorra'}"/></svg>${ROPA[k]}<b>${ropa.includes(k)?'✔':'+'}</b></button>`).join('')}</div>`; }
+function bindPj(){
+  const pon = (av, ropa) => { const id = avId(myName()); avs.set(id, av + (ropa ? '.'+ropa : ''));
+    Cloud.set('presence', id, {id, avatar:av, ropa}).catch(()=>toast('No se pudo guardar tu personaje'));
+    $('#pjBox').innerHTML = pjIn(); bindPj(); Avatares.pose($('#pjBox .on svg'), 'jump'); setTimeout(()=>{ const v = $('#pjBox .pjs .on svg'); if (v) Avatares.pose(v, 'idle'); }, 1200);
+    renderPeople(); if (view==='pan') render(); };
+  const [mine, ropa=''] = avatarOf(myName()).split('.');
+  document.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>pon(b.dataset.pj, ropa));
+  document.querySelectorAll('[data-ropa]').forEach(b=>b.onclick=()=>pon(mine, Object.keys(ROPA).filter(k=>ropa.includes(k) !== (k===b.dataset.ropa)).join(''))); }
+/* la primera vez que alguien entra, se le ofrece elegir (una sola vez por aparato) */
+function askAvatar(meta){
+  if (!Cloud.user || !myName() || (meta && meta.fromCache) || document.hidden || joinInv) return;
+  const id = avId(myName()); if (avs.has(id) || localStorage.getItem('gd_pj_'+id) || $('#sheet').classList.contains('on')) return;
+  localStorage.setItem('gd_pj_'+id, '1');
+  openSheet(`<h2>Elige tu personaje</h2><div class="desc">Te acompaña cuando estás en línea. Puedes cambiarlo cuando quieras tocando tu nombre arriba.</div>${pjHTML()}<button class="btn" id="cancelX">Listo</button>`);
+  bindPj(); $('#cancelX').onclick = closeSheet;
 }
 
 function updateMe(){
@@ -683,8 +734,17 @@ function go(v){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('.stat').forEach(b=>b.onclick=()=>{ filter = filter===b.dataset.f ? null : b.dataset.f; renderInv(); });
 
+/* personajes: en pantalla ancha caminan a los lados; en celular, en una franja abajo del encabezado que se va al bajar la página */
+const orilla = () => (document.body.clientWidth - $('main').offsetWidth)/2, sinPj = () => localStorage.getItem('gd_nopj')==='1';
+const patio = Avatares.patio($('#patio'), ()=>({ lado: orilla(), piso: $('nav').offsetHeight, techo: $('header').offsetHeight, oculto: sinPj() }));
+const escena = Avatares.patio($('#escena'), ()=>({ lado: orilla() < 72 ? document.body.clientWidth : 0, piso: 0, oculto: sinPj() }), {movil:true});
+function acomodar(){ document.body.classList.toggle('escena', orilla() < 72 && !sinPj()); patio.layout(); escena.layout(); }
+let patioK = '';
+function fitPatio(){ const k = [innerWidth, innerHeight, $('main').offsetWidth, $('nav').offsetHeight, $('header').offsetHeight].join(); if (k !== patioK){ patioK = k; acomodar(); } }
+{ const ro = new ResizeObserver(fitPatio); ['main','header','nav'].forEach(q=>ro.observe($(q))); } addEventListener('resize', fitPatio);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh', $('header').offsetHeight+'px')).observe($('header'));
 function render(){
+  syncAct();
   $('#hdrDate').textContent = fmtLong(today());
   if (view==='inv') renderInv();
   if (view==='add' || view==='cat') renderAdd();
@@ -833,6 +893,7 @@ function sortCommon(list){
   return [...list].sort((a,b)=>(p[b.id]||0)-(p[a.id]||0) || rank(a.id)-rank(b.id) || a.n.localeCompare(b.n));
 }
 function renderAdd(){
+  syncAct();
   const info = view==='cat', box = $('#v-add');
   if (!info && !addLoc){
     box.dataset.k = '';
@@ -1405,7 +1466,7 @@ function stockRec(x){
 }
 
 /* ================= EQUIPO (solo administradores) ================= */
-const KIND = {'':'Persona', tablet:'Tablet', pc:'PC del local'}, KIND_IC = {tablet:'📱', pc:'🖥️'};
+const KIND = {'':'Persona', tablet:'Tablet', pc:'PC del local'};
 const inviteURL = t => location.origin + location.pathname + (Cloud.emu ? '?emu=1' : '') + '#invita=' + t;
 const liveInvites = () => invites.filter(i=>!i.used && i.exp>Date.now());
 async function dropInvites(slug){ await Promise.all(invites.filter(i=>i.slug===slug && !i.used).map(i=>Cloud.del('invites', i.id))); }
@@ -1436,7 +1497,7 @@ function teamHTML(){
   const on = new Set(whoOnline().map(p=>p.name));
   const pend = liveInvites().map(i=>`<button class="member no" data-inv="${i.id}"><span class="av">🔗</span><span class="i"><b>${esc(i.name)}</b><small>${i.oldUid?'Link para restablecer contraseña':'Invitación pendiente'} · vence ${ddmm(toStr(new Date(i.exp)))}</small></span><span>›</span></button>`).join('');
   return pend + teamList().map(u=>{ const last = logs.find(e=>e.by===u.name);
-    return `<button class="member ${u.role==='admin'?'adm':''} ${u.active?'':'no'}" data-member="${u.id}"><span class="av">${KIND_IC[u.kind]||esc(u.name[0].toUpperCase())}</span>
+    return `<button class="member ${u.role==='admin'?'adm':''} ${u.active?'':'no'}" data-member="${u.id}"><span class="av pj">${Avatares.cara(avatarOf(u.name))}</span>
       <span class="i"><b>${esc(u.name)}</b><small>${u.kind?KIND[u.kind]:u.role==='admin'?'Administrador':'Equipo'} · ${!u.active?'⛔ Desactivado':on.has(u.name)?'🟢 En línea':last?'Último: '+fmt(toStr(new Date(last.at)))+' '+hhmm(last.at):'Sin actividad reciente'}</small></span><span>✎</span></button>`; }).join('')
     || '<div class="notice warn">Todavía no hay usuarios. Agrega a cada persona y mándale su link.</div>';
 }
@@ -1878,12 +1939,15 @@ $('#meBtn').onclick = ()=>{
     <h2>${esc(myName()||'Tu cuenta')}</h2>
     <div class="notice ${off?'warn':'ok'}">${off ? '📴 Sin conexión. Lo que hagas se guarda en este teléfono y se sube solo cuando vuelva el internet.' : '✅ Conectado. Todos ven lo mismo al momento.'}</div>
     ${window.Cloud && Cloud.emu ? '<div class="notice warn">Modo de PRUEBA (datos de práctica)</div>' : ''}
+    <div class="lbl">Tu personaje</div>${pjHTML()}
+    <label class="muted" style="display:flex;gap:8px;align-items:center;margin:8px 4px"><input type="checkbox" id="pjOff" ${localStorage.getItem('gd_nopj')==='1'?'':'checked'}> Mostrar los personajes caminando</label>
     ${Cloud.profile && !Cloud.profile.old ? `<div class="lbl">Cambiar mi contraseña</div>
     <input class="inp" id="pwOld" type="password" placeholder="Contraseña actual" autocomplete="current-password">
     <input class="inp" id="pwNew" type="password" placeholder="Contraseña nueva (mínimo 6)" autocomplete="new-password" style="margin-top:8px">
     <button class="btn sec" id="pwSave">Cambiar contraseña</button>` : ''}
     ${installHTML()}
     <button class="btn danger" id="meOut">Salir de la cuenta</button>`);
+  bindPj(); $('#pjOff').onchange = e=>{ localStorage.setItem('gd_nopj', e.target.checked?'0':'1'); acomodar(); };
   const ps = $('#pwSave'); if (ps) ps.onclick = async ()=>{
     const a=$('#pwOld').value, b=$('#pwNew').value;
     if (b.length<6) return toast('La nueva debe tener al menos 6 caracteres');
