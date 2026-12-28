@@ -1,9 +1,9 @@
 /* Guarda la app en el teléfono para que abra rápido y funcione sin internet.
    Los datos NO pasan por aquí: Firebase se encarga de guardarlos y sincronizarlos.
    Al publicar una versión nueva, cambia VERSION para que todos la reciban. */
-const VERSION = 'giandora-web-3';
+const VERSION = 'giandora-web-4';
 const FOTOS = 'giandora-fotos-1';   // las fotos casi no cambian: se guardan aparte y no se vuelven a bajar
-const SHELL = ['./', 'index.html', 'cloud.js', 'excel-map.js', 'fotos.js', 'firebase-config.js', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'cloud.js', 'excel-map.js', 'fotos.js', 'ticket.js', 'firebase-config.js', 'manifest.webmanifest',
   'lib/core.js', 'lib/synapse.js', 'lib/share.js', 'lib/filesystem.js', 'lib/app.js',
   'lib/firebase/firebase-app.js', 'lib/firebase/firebase-auth.js', 'lib/firebase/firebase-firestore.js',
   'icons/icon-192.png', 'icons/apple-touch-icon.png'];
@@ -19,7 +19,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.pathname.includes('/img/')) {
+  if (/\/(img|lib\/ocr)\//.test(u.pathname)) {   // fotos y lector de tickets
     e.respondWith(caches.open(FOTOS).then(c => c.match(e.request).then(hit => hit ||
       fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
     return;

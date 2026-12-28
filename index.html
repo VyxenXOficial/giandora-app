@@ -337,6 +337,31 @@
   body.admin nav button.cat{display:none}
   button:focus{outline:none} button:focus-visible{outline:3px solid #c98b6b;outline-offset:1px}
 
+  /* contraseñas */
+  .pwbox{position:relative;margin-bottom:10px} .pwbox .inp{margin:0;padding-left:50px;padding-right:50px}
+  .pwbox button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:20px}
+  .linkb{color:var(--brand-2);font-weight:700;font-size:14px;text-decoration:underline;padding:10px;margin-top:4px}
+  nav button{position:relative} .nb{position:absolute;top:0;left:calc(50% + 8px);background:var(--red);color:#fff;border-radius:99px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 5px}
+  .ask{background:var(--amber-bg);border:2px solid #f59f00;border-radius:14px;padding:12px;margin-bottom:8px;font-size:15px}
+  .ask .row2 .btn{padding:11px;font-size:14px;margin-top:8px}
+  .linkbox{background:#fff;border:2px dashed var(--brand-2);border-radius:12px;padding:12px;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all}
+
+  /* recepción */
+  .big3{display:grid;gap:10px} .big3 .btn{margin:0}
+  .recp{position:sticky;top:var(--hh,90px);z-index:4;background:var(--cream);margin:-14px -14px 0;padding:12px 14px 8px}
+  .bar{height:12px;border-radius:99px;background:#efe4da;overflow:hidden;margin-top:6px} .bar i{display:block;height:100%;background:var(--green);transition:width .2s}
+  .rr{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--line)} .szh + .rr{border-top:0}
+  .rr .dot{width:46px;height:46px;flex:0 0 46px} .rr .t{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.2} .rr .t small{display:block;font-weight:700;color:var(--muted);margin-top:3px}
+  .rr.ok{background:var(--green-bg)} .rr.ok .t small{color:var(--green)} .rr.mas{background:var(--amber-bg)} .rr.mas .t small{color:#a06000}
+  .rr .qty button{width:36px} .rr .qty b{min-width:24px}
+  .rr .chk{width:42px;height:42px;border-radius:12px;border:2px solid var(--green);color:var(--green);font-size:20px;font-weight:800;flex:0 0 42px} .rr.ok .chk{background:var(--green);color:#fff}
+  .ocr{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px} .ocr.duda{border-color:#f59f00;background:var(--amber-bg)}
+  .ocr small{display:block;color:var(--muted);font-size:12px;margin-top:4px;word-break:break-word}
+  .ocr .l{display:flex;align-items:center;gap:8px} .ocr .l .t{flex:1;min-width:0;font-weight:700}
+  .ocr .x0{color:var(--red);font-weight:800;padding:8px}
+  .dif div{padding:4px 0;font-weight:600}
+  @media (min-width:1000px){ body.wide main{max-width:1120px} body.wide .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start} }
+
   /* equipo */
   .member{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:6px}
   .member .av{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 38px}
@@ -359,9 +384,20 @@
   <p>Inventario compartido de la tienda</p>
   <form id="loginForm" autocomplete="on">
     <input class="inp" id="lgName" placeholder="Tu usuario (tu nombre)" maxlength="20" autocomplete="username" autocapitalize="words" required>
-    <input class="inp" id="lgPass" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+    <div class="pwbox"><input class="inp" id="lgPass" type="password" placeholder="Tu contraseña" autocomplete="current-password" required><button type="button" data-eye="lgPass" aria-label="Ver contraseña">👁️</button></div>
     <button class="btn" id="lgBtn" type="submit">Entrar</button>
-    <div class="err" id="lgErr"></div>
+    <div class="err" id="lgErr" role="alert"></div>
+    <button type="button" class="linkb" id="lgForgot">¿Olvidaste tu contraseña?</button>
+  </form>
+  <form id="joinForm" style="display:none">
+    <h2 id="jnHi" style="margin:0 0 4px"></h2>
+    <p id="jnTxt"></p>
+    <input id="jnUser" type="text" autocomplete="username" style="display:none">
+    <div class="pwbox"><input class="inp" id="jnA" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="new-password" minlength="6" required><button type="button" data-eye="jnA" aria-label="Ver contraseña">👁️</button></div>
+    <div class="pwbox"><input class="inp" id="jnB" type="password" placeholder="Escríbela otra vez" autocomplete="new-password" minlength="6" required><button type="button" data-eye="jnB" aria-label="Ver contraseña">👁️</button></div>
+    <button class="btn" id="jnBtn" type="submit">Guardar y entrar</button>
+    <div class="err" id="jnErr" role="alert"></div>
+    <button type="button" class="linkb" id="jnNo">Ya tengo mi contraseña</button>
   </form>
 </div>
 
@@ -380,6 +416,7 @@
 
   <section class="view" id="v-add"></section>
   <section class="view" id="v-rep"></section>
+  <section class="view" id="v-rec"></section>
   <section class="view" id="v-his"></section>
   <section class="view" id="v-pan"></section>
 </main>
@@ -390,7 +427,7 @@
   <button data-v="add" class="add" aria-label="Agregar">+</button>
   <button data-v="his"><span class="ic">🗂️</span>Historial</button>
   <button data-v="cat" class="cat"><span class="ic">🍰</span>Bizcochos</button>
-  <button data-v="pan" class="adm"><span class="ic">📊</span>Panel</button>
+  <button data-v="pan" class="adm"><span class="ic">📊</span>Panel<span class="nb" id="panNb" style="display:none"></span></button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -406,6 +443,7 @@
 <script src="firebase-config.js"></script>
 <script src="excel-map.js"></script>
 <script src="fotos.js"></script>
+<script src="ticket.js"></script>
 <script type="module" src="cloud.js"></script>
 <script>
 /* ================= CATÁLOGO ================= */
@@ -485,15 +523,15 @@ const stColor = k => `var(--${k==='r'?'red':k==='a'?'amber':'green'})`;
 /* ================= DATOS ================= */
 /* Todo se guarda en la nube (Firebase) y se comparte entre todos los teléfonos.
    La app trabaja con estos arreglos; push() manda a la nube solo lo que cambió. */
-let lots = [], hist = [];
+let lots = [], hist = [], recep = [];
 const save = () => { push('lots'); push('hist'); };
 const myName = () => localStorage.getItem('gd_name') || '';
 
 /* JSON con llaves ordenadas, para comparar sin importar el orden */
 const stable = o => JSON.stringify(o, (k,v)=> v && typeof v==='object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}) : v);
-const DATA = { lots:()=>lots, hist:()=>hist, custom:()=>custom };
-const remote = { lots:new Map(), hist:new Map(), custom:new Map() };   // lo último que se sabe de la nube
-const sync = { lots:{}, hist:{}, custom:{} };                            // estado de cada colección
+const DATA = { lots:()=>lots, hist:()=>hist, custom:()=>custom, recep:()=>recep };
+const remote = { lots:new Map(), hist:new Map(), custom:new Map(), recep:new Map() };   // lo último que se sabe de la nube
+const sync = { lots:{}, hist:{}, custom:{}, recep:{} };                            // estado de cada colección
 function push(name){
   if (!window.Cloud || !Cloud.user) return;
   const ops = [], seen = new Set(), rm = remote[name];
@@ -516,7 +554,8 @@ function applyRemote(name, docs, meta){
   if (name==='lots'){ lots = reconcile(lots, docs); lots.forEach(l=>{ l.loc ||= 'vit'; }); }
   if (name==='hist'){ hist = reconcile(hist, docs).sort((a,b)=>b.date.localeCompare(a.date) || (b.at||'').localeCompare(a.at||'')); }
   if (name==='custom'){ custom = reconcile(custom, docs).sort((a,b)=>a.n.localeCompare(b.n)); }
-  if (!meta.fromCache) firstServerSync(name);
+  if (name==='recep') recep = reconcile(recep, docs).sort((a,b)=>b.at.localeCompare(a.at));
+  else if (!meta.fromCache) firstServerSync(name);
   updateMe(); render();
 }
 /* la primera vez que llega todo del servidor: crea los de temporada y sube los datos viejos de este teléfono */
@@ -539,15 +578,21 @@ function firstServerSync(name){
 }
 function startSync(){
   firstServerSync.done = false; gotServer.clear();
-  for (const n of ['lots','hist','custom'])
+  for (const n of ['lots','hist','custom','recep'])
     Cloud.listen(n, (docs, meta)=>applyRemote(n, docs, meta), err=>{ console.error(err);
       if (err.code==='permission-denied' && Cloud.profile && Cloud.profile.old) return Cloud.kick('Ahora cada quien tiene su propio usuario. Pídele el tuyo al administrador.');
       if (Cloud.user) toast('⚠️ Sin permiso para leer los datos ('+err.code+')'); });
   listenLog();
-  team = []; if (Cloud.isAdmin) Cloud.listen('users', docs=>{ team = docs; if (view==='pan') render(); }, err=>console.error(err));
+  team = []; invites = []; asks = [];
+  const repan = ()=>{ $('#panNb').style.display = asks.length ? '' : 'none'; $('#panNb').textContent = asks.length; if (view==='pan') render(); }; repan();
+  if (!Cloud.profile.old) Cloud.listen('users', docs=>{ team = docs; repan(); }, err=>console.error(err));
+  if (Cloud.isAdmin){
+    Cloud.listen('invites', docs=>{ invites = docs; repan(); }, err=>console.error(err));
+    Cloud.listen('solicitudes', docs=>{ asks = docs; repan(); }, err=>console.error(err));
+  }
 }
 /* ================= BITÁCORA ================= */
-let logs = [], team = [], justIn = false;
+let logs = [], team = [], invites = [], asks = [], justIn = false;
 function logAct(act, txt, extra={}){
   if (!window.Cloud || !Cloud.user) return;
   const e = JSON.parse(JSON.stringify({id:uid(), at:new Date().toISOString(), by:myName(), act, txt, ...extra}));
@@ -627,8 +672,9 @@ $('#scrim').onclick = closeSheet;
 let view='inv', filter=null, invLoc='all', invSize='all', addLoc=null;
 function go(v){
   if (v==='add' && view!=='add') addLoc = null;   // al tocar + siempre pregunta Vitrina o Refrigerador
+  document.body.classList.toggle('wide', v==='rep');
   view = v; addQ = ''; $('#v-add').dataset.k = '';
-  const tab = v==='cat' && document.body.classList.contains('admin') ? 'pan' : v;   // ADMIN abre Bizcochos desde el Panel
+  const tab = v==='rec' ? 'add' : v==='cat' && document.body.classList.contains('admin') ? 'pan' : v;   // ADMIN abre Bizcochos desde el Panel
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   const sec = v==='cat' ? 'add' : v;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+sec));
@@ -643,6 +689,7 @@ function render(){
   if (view==='inv') renderInv();
   if (view==='add' || view==='cat') renderAdd();
   if (view==='rep') renderRep();
+  if (view==='rec') renderRec();
   if (view==='his') renderHist();
   if (view==='pan') renderPanel();
 }
@@ -794,7 +841,9 @@ function renderAdd(){
       <div class="pickloc">
         <button data-pick="vit"><span class="em">🏪</span><div><b>Vitrina</b><span>Bizcochos en exhibición</span></div></button>
         <button data-pick="ref"><span class="em">❄️</span><div><b>Refrigerador</b><span>Bizcochos guardados en el refri</span></div></button>
-      </div>`;
+      </div>
+      <div class="section-t">¿Llegó pedido?</div>
+      <div class="pickloc"><button data-pick="rec"><span class="em">🚚</span><div><b>Recibir pedido</b><span>${openRec() ? '⏳ Hay una revisión sin terminar' : 'Revisar lo que llegó con el ticket'}</span></div></button></div>`;
     return;
   }
   /* lo de arriba solo se rehace si cambia de modo, así no se cierra el teclado mientras escriben */
@@ -851,7 +900,7 @@ function drawAddList(){
   $('#addList').innerHTML = html;
 }
 $('#v-add').addEventListener('click', e=>{
-  const p=e.target.closest('[data-pick]'); if(p){ addLoc=p.dataset.pick; renderAdd(); window.scrollTo(0,0); return; }
+  const p=e.target.closest('[data-pick]'); if(p){ if (p.dataset.pick==='rec') return go('rec'); addLoc=p.dataset.pick; renderAdd(); window.scrollTo(0,0); return; }
   const am=e.target.closest('[data-am]'); if(am){ addMode=am.dataset.am; localStorage.setItem('gd_addmode', addMode); renderAdd(); return; }
   const zf=e.target.closest('[data-zf]'); if(zf){ addSize=zf.dataset.zf; drawAddList(); return; }
   const b=e.target.closest('[data-cake]'); if(!b) return;
@@ -1112,6 +1161,7 @@ function supplierText(){
   if (exp.length) t += `\n\n*Atención caducidad:*\n` + exp.map(l=>`${status(l.exp).k==='r'?'⛔':'⚠️'} ${cakeById(l.cake).n} (${SIZE_SHORT[l.size]}, ${LOCS[l.loc]}) ×${l.qty} — ${status(l.exp).t} (${ddmm(l.exp)})`).join('\n');
   return t;
 }
+const isPC = () => !!(window.Cloud && Cloud.profile && Cloud.profile.kind==='pc') || innerWidth>=1000;
 function renderRep(){
   const total = lots.reduce((s,l)=>s+l.qty,0);
   $('#v-rep').innerHTML = `
@@ -1119,7 +1169,8 @@ function renderRep(){
       ? `<button class="savecard done" id="close"><div><b>Cierre de hoy guardado</b><span>Si cambias algo, vuelve a guardarlo</span></div><span class="go">Guardar de nuevo</span></button>`
       : `<button class="savecard" id="close"><div><b>Cierre de hoy sin guardar</b><span>No olvides guardarlo en el historial</span></div><span class="go">Guardar</span></button>`}
     <div class="section-t" style="margin-top:4px">Cierre del ${fmtLong(today())} · Total ${total}</div>
-    ${summaryTable(lots)}
+    ${isPC() ? `<button class="btn" id="calcTop" style="margin:0 0 14px">🧮 Copiar para la calculadora (Excel del supervisor)</button>` : ''}
+    <div class="cols">${summaryTable(lots)}</div>
     <div class="section-t">Mensaje para proveedor</div>
     <div class="card"><pre class="msg">${esc(supplierText())}</pre></div>
     <button class="btn" id="share">📤 Enviar a proveedor</button>
@@ -1128,64 +1179,324 @@ function renderRep(){
       <button class="btn sec" id="xlsNow">📊 Excel de hoy</button>
     </div>
     <button class="btn sec" id="calc">🧮 Copiar para la calculadora (Excel del supervisor)</button>`;
-  $('#calc').onclick = calcSheet;
+  $('#calc').onclick = calcSheet; if ($('#calcTop')) $('#calcTop').onclick = calcSheet;
   $('#share').onclick = ()=>shareText(supplierText());
   $('#copy').onclick = ()=>copyText(supplierText());
   $('#xlsNow').onclick = ()=>exportXLSX(lotRows(today(), lots), `Giandora_${today()}.xlsx`);
   $('#close').onclick = saveSheet;
 }
 
+/* ================= RECIBIR PEDIDO (ticket contra lo que llegó) ================= */
+/* cada renglón: {cake, size, e: lo que dice el ticket, g: lo que llegó} */
+const openRec = () => recep.find(x=>x.status==='abierta');
+const recName = i => `${cakeById(i.cake).n} ${SIZES[i.size]}`;
+const recDiff = x => ({ falta:x.items.filter(i=>i.g<i.e), mas:x.items.filter(i=>i.g>i.e), bien:x.items.filter(i=>i.e && i.g===i.e) });
+const sumBy = (l,f) => l.reduce((s,i)=>s+f(i),0);
+const saveRec = () => { push('recep'); if (view==='rec') renderRec(); };
+const recOrder = (a,b) => SIZE_ORDER[a.size]-SIZE_ORDER[b.size] || cakeById(a.cake).n.localeCompare(cakeById(b.cake).n);
+function newRec(){ const x = {id:uid(), date:today(), at:new Date().toISOString(), by:myName(), status:'abierta', items:[]}; recep = [x, ...recep]; return x; }
+function addRecItem(x, cake, size, e, g){
+  const i = x.items.find(k=>k.cake===cake && k.size===size);
+  if (i){ i.e += e; i.g += g; } else x.items.push({cake, size, e, g});
+}
+function difHTML(x){
+  const d = recDiff(x);
+  return `<div class="dif">
+    ${d.falta.length ? `<div class="notice warn">❌ <b>Faltaron ${sumBy(d.falta,i=>i.e-i.g)}</b>${d.falta.map(i=>`<div>• ${i.e-i.g} × ${esc(recName(i))} <small>(ticket ${i.e}, llegaron ${i.g})</small></div>`).join('')}</div>` : ''}
+    ${d.mas.length ? `<div class="notice warn">➕ <b>Llegaron de más ${sumBy(d.mas,i=>i.g-i.e)}</b>${d.mas.map(i=>`<div>• ${i.g-i.e} × ${esc(recName(i))} <small>(ticket ${i.e}, llegaron ${i.g})</small></div>`).join('')}</div>` : ''}
+    ${!d.falta.length && !d.mas.length ? '<div class="notice ok">✅ Llegó todo completo</div>' : ''}</div>`;
+}
+function recText(x){
+  const d = recDiff(x);
+  return `🚚 *Pastelería Giandora — Pedido recibido*\n📅 ${fmtLong(x.date)}\n👤 Recibió: ${x.who||x.by}\n\nTicket: ${sumBy(x.items,i=>i.e)} · Llegaron: ${sumBy(x.items,i=>i.g)}`
+    + (d.falta.length ? `\n\n❌ *Faltó:*\n` + d.falta.map(i=>`• ${i.e-i.g} × ${recName(i)}`).join('\n') : '')
+    + (d.mas.length ? `\n\n➕ *Llegó de más:*\n` + d.mas.map(i=>`• ${i.g-i.e} × ${recName(i)}`).join('\n') : '')
+    + (!d.falta.length && !d.mas.length ? `\n\n✅ Todo completo` : '') + (x.note ? `\n\n📝 ${x.note}` : '');
+}
+function recCard(x){
+  const d = recDiff(x), n = d.falta.length + d.mas.length;
+  return `<div class="hist"><div class="top"><div><b>${fmtLong(x.date)}</b><div class="sub">${n ? `⚠️ ${n} diferencia${n>1?'s':''}` : '✅ Completo'} · llegaron ${sumBy(x.items,i=>i.g)} de ${sumBy(x.items,i=>i.e)} · recibió ${esc(x.who||x.by)}</div></div><span>▾</span></div>
+    <div class="body">${difHTML(x)}${x.note?`<div class="edited">📝 ${esc(x.note)}</div>`:''}
+      ${[...x.items].sort(recOrder).map(i=>`<div class="duo"><span>${esc(cakeById(i.cake).n)} ${sizePill(i.size)}</span><b>${i.g}/${i.e}</b></div>`).join('')}
+      <button class="btn sec" data-rshare="${x.id}">📤 Enviar reporte</button></div></div>`;
+}
+const camBtns = `<label class="btn" style="margin:0">📷 Tomar foto del ticket<input type="file" accept="image/*" capture="environment" data-ticket hidden></label>
+  <label class="btn sec" style="margin:0">🖼️ Elegir fotos de la galería<input type="file" accept="image/*" multiple data-ticket hidden></label>`;
+function bindTicket(root){ root.querySelectorAll('[data-ticket]').forEach(inp=>inp.onchange=()=>{ const f=[...inp.files]; inp.value=''; if(f.length) readTicket(f); }); }
+function renderRec(){
+  const x = openRec(), box = $('#v-rec');
+  if (!x){
+    const last = recep.filter(r=>r.status==='cerrada').slice(0,3);
+    box.innerHTML = `<div class="section-t" style="margin-top:4px">🚚 Recibir pedido</div>
+      <div class="desc muted" style="margin:0 4px 12px">Primero pasa lo que dice el ticket. Luego ve palomeando cada bizcocho conforme te lo entregan.</div>
+      <div class="muted" style="margin:0 4px 10px">📸 Si el ticket es largo, tómalo en varias fotos: no importa si se enciman, lo repetido se descarta.</div>
+      <div class="big3">${camBtns}<button class="btn sec" id="recMan">✍️ Anotar el ticket a mano</button></div>
+      ${last.length ? `<div class="section-t">Últimos pedidos</div>${last.map(recCard).join('')}` : ''}`;
+    bindTicket(box);
+    $('#recMan').onclick = ()=>pickSheet('Anotar el ticket', 'Toca cada bizcocho las veces que diga el ticket.', (c,z)=>{ addRecItem(openRec()||newRec(), c, z, 1, 0); saveRec(); }, 'e');
+    return;
+  }
+  const E = sumBy(x.items,i=>i.e), ok = sumBy(x.items,i=>Math.min(i.g,i.e)), G = sumBy(x.items,i=>i.g);
+  let html = `<div class="recp"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🚚 Llegaron ${G} de ${E}</span><span>${E?Math.round(ok/E*100):0}%</span></div>
+    <div class="bar"><i style="width:${E?ok/E*100:0}%"></i></div></div>
+    <div class="muted" style="margin:6px 4px 0">Toca <b>+</b> por cada pieza que te den, o <b>✓</b> si llegaron todas. Toca el nombre para corregir el ticket.</div>`;
+  for (const z of ['fam','med','ind']){
+    const l = x.items.filter(i=>i.size===z).sort(recOrder); if (!l.length) continue;
+    html += `<div class="szblk z-${z}"><div class="szh"><span>${SIZE_IC[z]} ${SIZES[z]}</span><b>${sumBy(l,i=>i.g)}/${sumBy(l,i=>i.e)}</b></div>` + l.map(i=>{ const n = x.items.indexOf(i), st = i.g>i.e ? 'mas' : i.e && i.g===i.e ? 'ok' : '';
+      return `<div class="rr ${st}" data-ri="${n}">${dotHTML(cakeById(i.cake),'',z)}
+        <div class="t" data-rx="edit">${esc(cakeById(i.cake).n)}<small>Ticket: ${i.e}${st==='ok'?' · completo':st==='mas'?` · ${i.g-i.e} de más`:i.g?` · faltan ${i.e-i.g}`:''}</small></div>
+        <div class="qty"><button data-rx="-1" aria-label="Quitar uno">−</button><b>${i.g}</b><button data-rx="1" aria-label="Llegó uno">+</button></div>
+        <button class="chk" data-rx="all" aria-label="Llegaron todos">✓</button></div>`; }).join('') + `</div>`;
+  }
+  html += `<div class="big3" style="margin-top:16px">
+      <button class="btn sec" id="recMas">➕ Llegó algo que no está en el ticket</button>
+      <button class="btn sec" id="recTk">✍️ Agregar renglón del ticket</button>
+      <label class="btn sec" style="margin:0">📷 Leer otra foto del ticket<input type="file" accept="image/*" capture="environment" data-ticket hidden></label>
+      <button class="btn" id="recEnd">Terminar revisión</button>
+      <button class="btn ghost" id="recDel">Descartar esta revisión</button></div>`;
+  box.innerHTML = html; bindTicket(box);
+  $('#recMas').onclick = ()=>pickSheet('Llegó de más', 'Toca lo que te dieron y no viene en el ticket.', (c,z)=>{ const o=openRec(); if(o){ addRecItem(o, c, z, 0, 1); saveRec(); } }, 'g');
+  $('#recTk').onclick = ()=>pickSheet('Agregar al ticket', 'Toca cada bizcocho las veces que diga el ticket.', (c,z)=>{ const o=openRec(); if(o){ addRecItem(o, c, z, 1, 0); saveRec(); } }, 'e');
+  $('#recEnd').onclick = ()=>endRec(x);
+  $('#recDel').onclick = ()=>{ if (!confirm('¿Descartar esta revisión? Se borra lo que llevan palomeado.')) return; recep = recep.filter(r=>r!==x); logAct('recep','Descartó una revisión de pedido'); saveRec(); };
+}
+$('#v-rec').addEventListener('click', e=>{
+  const h = e.target.closest('.hist .top'); if (h) return h.parentElement.classList.toggle('open');
+  const rs = e.target.closest('[data-rshare]'); if (rs) return shareText(recText(recep.find(z=>z.id===rs.dataset.rshare)));
+  const b = e.target.closest('[data-rx]'), x = openRec(); if (!b || !x) return;
+  const i = x.items[+b.closest('[data-ri]').dataset.ri], a = b.dataset.rx;
+  if (a==='edit') return editRecItem(x, i);
+  if (a==='all') i.g = i.g===i.e ? 0 : i.e; else i.g = Math.max(0, i.g + +a);
+  if (!i.e && !i.g) x.items = x.items.filter(k=>k!==i);
+  if (navigator.vibrate) navigator.vibrate(15);
+  saveRec();
+});
+function editRecItem(x, i){
+  const st = {e:i.e, size:i.size}, c = cakeById(i.cake);
+  openSheet(`<div id="rf"></div>`);
+  const draw = ()=>{
+    $('#rf').innerHTML = `<h2>${esc(c.n)}</h2><div class="lbl">Tamaño</div>${segHTML('size', c.s.map(z=>[z,SIZES[z]]), st.size)}
+      <div class="lbl">¿Cuántos dice el ticket?</div><div class="bigqty"><button data-e="-1">−</button><b>${st.e}</b><button data-e="1">+</button></div>
+      <button class="btn" id="rOk">Guardar</button><button class="btn danger" id="rDel">Quitar de la lista</button>`;
+    $('#rf').querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{ st.size=b.dataset.size; draw(); });
+    $('#rf').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ st.e=Math.max(0,st.e+ +b.dataset.e); draw(); });
+    $('#rOk').onclick = ()=>{ const g = i.g; x.items = x.items.filter(k=>k!==i); if (st.e||g) addRecItem(x, i.cake, st.size, st.e, g); closeSheet(); saveRec(); };
+    $('#rDel').onclick = ()=>{ x.items = x.items.filter(k=>k!==i); closeSheet(); saveRec(); };
+  }; draw();
+}
+/* elegir bizcochos por foto; f: qué número se muestra ('e' ticket, 'g' llegaron) o '' para elegir solo uno */
+let pickSize = 'ind';
+function pickSheet(title, desc, onPick, f){
+  let q = '';
+  openSheet(`<h2>${title}</h2><div class="desc">${desc}</div>
+    <div class="szf" id="pkZ" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"></div>
+    <div class="search" style="margin-bottom:10px"><span class="lens">🔍</span><input id="pkQ" type="text" autocomplete="off" placeholder="Buscar bizcocho…"></div>
+    <div class="pgrid" id="pkL" style="min-height:45vh;align-content:start"></div>${f?'<button class="btn" id="pkOk" style="position:sticky;bottom:0">Listo</button>':''}`);
+  const draw = ()=>{
+    $('#pkZ').innerHTML = ['ind','med','fam'].map(z=>`<button data-pz="${z}" class="z-${z} ${pickSize===z?'on':''}">${SIZE_IC[z]} ${SIZES[z]}</button>`).join('');
+    const w = norm(q).split(/\s+/).filter(Boolean), x = openRec();
+    const l = sortCommon([...custom.filter(c=>!c.hidden && seasonActive(c)), ...BASE_CAKES]).filter(c=>c.s.includes(pickSize) && w.every(p=>norm(c.n+' '+(ALIAS[c.id]||'')).includes(p)));
+    $('#pkL').innerHTML = l.map(c=>{ const i = f && x && x.items.find(k=>k.cake===c.id && k.size===pickSize), n = i ? i[f] : 0, im = imgOf(c,pickSize);
+      return `<button class="ptile z-${pickSize}" data-pc="${c.id}"><div class="im" style="background:${c.c}">${im?`<img src="${im}" alt="" loading="lazy">`:esc(initials(c.n))}</div><div class="n">${esc(c.n)}</div>${n?`<span class="cnt">${n}</span>`:''}</button>`; }).join('') || '<div class="empty" style="grid-column:1/-1">No hay con ese nombre en este tamaño.</div>';
+  };
+  $('#pkZ').onclick = e=>{ const b=e.target.closest('[data-pz]'); if(b){ pickSize=b.dataset.pz; draw(); } };
+  $('#pkQ').oninput = e=>{ q=e.target.value; draw(); };
+  $('#pkL').onclick = e=>{ const b=e.target.closest('[data-pc]'); if(!b) return; if (!f) closeSheet(); onPick(b.dataset.pc, pickSize); if (f){ if (navigator.vibrate) navigator.vibrate(15); draw(); } };
+  if (f) $('#pkOk').onclick = closeSheet;
+  draw();
+}
+/* nombres con los que cada bizcocho puede venir en el ticket: el de la app y los del Excel del supervisor */
+function ticketCatalog(){
+  return [...custom.filter(c=>!c.hidden), ...BASE_CAKES].map(c=>({id:c.id, sizes:c.s,
+    names:[...new Set([c.n, c.n.replace(/\(.*?\)/g,''), ...ExcelMap.ROWS.filter(r=>r[1]===c.id).map(r=>r[3])])]}));
+}
+/* acc: lo que ya se leyó en fotos anteriores del mismo ticket */
+async function readTicket(files, acc={items:[], sobras:[], fotos:0, rep:0}){
+  openSheet(`<h2>Leyendo el ticket…</h2><div class="desc" id="tkS">Preparando el lector…</div><div class="bar" style="margin:14px 0"><i id="tkB" style="width:2%"></i></div>
+    <div class="hint">La primera vez tarda más porque baja el lector. La foto no sale de este aparato.</div>`);
+  const bar = $('#tkB'), alive = () => $('#tkB')===bar;      // false si cerraron la hoja mientras leía
+  for (const [n,file] of files.entries()){
+    try{
+      const r = await Ticket.leer(file, ticketCatalog(), (p,t)=>{ if(alive()){ bar.style.width = (n+p)/files.length*100+'%'; $('#tkS').textContent = (files.length>1?`Foto ${n+1} de ${files.length} · `:'')+t; } });
+      acc.rep += Ticket.juntar(acc, r); acc.fotos++;
+    }catch(err){ console.error(err); toast('No se pudo leer una foto: '+(err.message||err)); }
+    if (!alive()) return;
+  }
+  if (acc.fotos) reviewTicket(acc); else closeSheet();
+}
+function reviewTicket(r){
+  const items = r.items, left = r.sobras;
+  /* si ya hay una revisión empezada, lo que ya está en la lista con la misma cantidad no se vuelve a pasar */
+  const inList = i => { const x = openRec(); return x && x.items.find(k=>k.cake===i.cake && k.size===i.size && k.e>0); };
+  for (const i of [...items]){ const k = inList(i); if (!k) continue;
+    if (k.e===i.qty || i.duda){ items.splice(items.indexOf(i),1); r.rep++; } else { i.duda = true; i.aviso = `En la lista ya está con ${k.e}; aquí leí ${i.qty}`; } }
+  const draw = ()=>{
+    const dud = items.filter(i=>i.duda).length;
+    openSheet(`<h2>Revisa lo que leí</h2>
+      <div class="desc">${items.length ? `Encontré <b>${items.length} bizcochos</b> (${sumBy(items,i=>i.qty)} piezas). Compáralo con la hoja y corrige lo que haga falta.` : r.rep ? 'Todo lo de esta foto ya estaba en la lista.' : 'No reconocí ningún bizcocho. Prueba con más luz y la hoja derecha, o anótalo a mano.'}</div>
+      ${r.rep ? `<div class="notice ok">📸 ${r.fotos} foto${r.fotos>1?'s':''} · descarté ${r.rep} renglon${r.rep>1?'es repetidos':' repetido'}</div>` : ''}
+      ${dud ? `<div class="notice warn">⚠️ ${dud} en amarillo: no estoy seguro, revísalos bien.</div>` : ''}
+      ${items.map((i,n)=>`<div class="ocr ${i.duda?'duda':''}" data-n="${n}"><div class="l"><div class="t"><button data-ox="cake" style="text-align:left;font-weight:800">${esc(cakeById(i.cake).n)} ✎</button></div>
+          <div class="qty"><button data-ox="-1">−</button><b>${i.qty}</b><button data-ox="1">+</button></div><button class="x0" data-ox="del" aria-label="Quitar">✕</button></div>
+        <div class="szf" style="grid-template-columns:repeat(3,1fr);margin-top:8px">${cakeById(i.cake).s.map(z=>`<button data-oz="${z}" class="z-${z} ${i.size===z?'on':''}">${SIZES[z]}</button>`).join('')}</div>
+        ${i.aviso?`<small style="color:#a06000;font-weight:700">⚠️ ${esc(i.aviso)}</small>`:''}${i.leido?`<small>En la hoja: “${esc(i.leido)}”</small>`:''}</div>`).join('')}
+      ${left.length ? `<div class="lbl">Renglones que no entendí</div>${left.map((t,n)=>`<div class="ocr"><div class="l"><div class="t" style="font-weight:500">“${esc(t)}”</div><button class="linkb" data-sob="${n}">Elegir</button><button class="x0" data-sdel="${n}" aria-label="Quitar">✕</button></div></div>`).join('')}` : ''}
+      <label class="btn sec">📷 ¿Ticket largo? Agregar otra foto<input type="file" accept="image/*" capture="environment" id="tkMore" hidden></label>
+      <button class="btn" id="tkOk" ${items.length?'':'disabled style="opacity:.4"'}>Pasar a la lista (${sumBy(items,i=>i.qty)})</button>
+      <button class="btn sec" id="cancelX">Cancelar</button>`);
+    const choose = done => pickSheet('¿Cuál es?', 'Elige el tamaño y luego el bizcocho.', (c,z)=>{ done(c,z); draw(); }, '');
+    sheet.querySelectorAll('.ocr[data-n]').forEach(el=>{ const i = items[+el.dataset.n], y = f=>()=>{ const t=sheet.scrollTop; f(); i.duda=false; i.aviso=''; draw(); sheet.scrollTop=t; };
+      el.querySelector('[data-ox="cake"]').onclick = ()=>{ pickSize = i.size; choose((c,z)=>{ i.cake=c; i.size=z; i.duda=false; }); };
+      el.querySelector('[data-ox="-1"]').onclick = y(()=>{ i.qty=Math.max(1,i.qty-1); }); el.querySelector('[data-ox="1"]').onclick = y(()=>{ i.qty++; });
+      el.querySelector('[data-ox="del"]').onclick = y(()=>items.splice(items.indexOf(i),1));
+      el.querySelectorAll('[data-oz]').forEach(b=>b.onclick=y(()=>{ i.size=b.dataset.oz; })); });
+    sheet.querySelectorAll('[data-sob]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.sob; choose((c,z)=>{ items.push({cake:c,size:z,qty:1,duda:false,leido:left[n]}); left.splice(n,1); }); });
+    sheet.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{ left.splice(+b.dataset.sdel,1); draw(); });
+    $('#cancelX').onclick = closeSheet;
+    $('#tkMore').onchange = e=>{ const f=[...e.target.files]; if (f.length) readTicket(f, r); };
+    $('#tkOk').onclick = ()=>{ if (!items.length) return; const x = openRec() || newRec(); items.forEach(i=>{ const k = inList(i); if (k) k.e = i.qty; else addRecItem(x, i.cake, i.size, i.qty, 0); }); closeSheet(); saveRec(); toast('Ticket listo. Ahora palomea lo que te den'); };
+  };
+  draw();
+}
+const people0 = () => team.filter(u=>u.active && !u.kind).map(u=>u.name).sort();
+function endRec(x){
+  if (!x.items.length) return toast('Todavía no hay bizcochos en la lista');
+  const shared = !!(Cloud.profile.kind || Cloud.profile.root), names = people0();
+  let who = shared ? '' : myName(), note = '';
+  openSheet(`<div id="re"></div>`);
+  const draw = ()=>{
+    $('#re').innerHTML = `<h2>Terminar revisión</h2><div class="desc">Ticket: <b>${sumBy(x.items,i=>i.e)}</b> · Llegaron: <b>${sumBy(x.items,i=>i.g)}</b></div>${difHTML(x)}
+      <div class="lbl">¿Quién recibió?</div>
+      ${names.length ? `<div class="chips">${names.map(n=>`<button data-w="${esc(n)}" class="${who===n?'on':''}">${esc(n)}</button>`).join('')}</div>` : `<input class="inp" id="reW" placeholder="Nombre" maxlength="20" value="${esc(who)}">`}
+      <div class="lbl">Nota (opcional)</div><textarea class="inp" id="reN" placeholder="Ej. El repartidor dijo que mañana trae lo que faltó">${esc(note)}</textarea>
+      <button class="btn" id="reOk">Terminar y guardar</button><button class="btn sec" id="cancelX">Seguir revisando</button>`;
+    $('#re').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ note=$('#reN').value; who=b.dataset.w; draw(); });
+    $('#cancelX').onclick = closeSheet;
+    $('#reOk').onclick = ()=>{
+      if ($('#reW')) who = $('#reW').value.trim();
+      if (!who) return toast('Elige quién recibió');
+      const d = recDiff(x);
+      Object.assign(x, {status:'cerrada', who, note:$('#reN').value.trim(), closedAt:new Date().toISOString()});
+      logAct('recep', `Recibió un pedido (${who}): llegaron ${sumBy(x.items,i=>i.g)} de ${sumBy(x.items,i=>i.e)}${d.falta.length?'. Faltó: '+d.falta.map(i=>`${i.e-i.g} ${recName(i)}`).join(', '):''}${d.mas.length?'. De más: '+d.mas.map(i=>`${i.g-i.e} ${recName(i)}`).join(', '):''}`);
+      saveRec(); stockRec(x);
+    };
+  }; draw();
+}
+/* después de recibir: pasarlos al inventario con su caducidad */
+function stockRec(x){
+  const l = x.items.filter(i=>i.g>0).sort(recOrder).map(i=>({...i, qty:i.g, exp:addDays(today(), cakeById(i.cake).v||5)}));
+  if (!l.length){ closeSheet(); return toast('Pedido guardado'); }
+  let loc = 'ref';
+  openSheet(`<div id="sk"></div>`);
+  const draw = ()=>{
+    $('#sk').innerHTML = `<h2>✅ Pedido guardado</h2><button class="btn sec" id="skS" style="margin-top:4px">📤 Enviar reporte del pedido</button>
+      <div class="lbl">¿Agregarlos al inventario?</div>
+      <div class="desc">Puse la caducidad contando desde hoy los días de vida de cada uno. <b>Revísala con la etiqueta.</b></div>
+      ${segHTML('loc', [['ref','❄️ Refrigerador'],['vit','🏪 Vitrina']], loc)}<div style="height:10px"></div>
+      ${l.map((i,n)=>`<div class="elot" data-i="${n}"><div class="t"><span>${i.qty} × ${esc(cakeById(i.cake).n)} ${sizePill(i.size)}</span></div>${cakeById(i.cake).v?'':'<div class="muted">⚠️ No sé cuántos días dura: pon la fecha de la etiqueta</div>'}<div style="margin-top:8px">${dateBox(i.exp,'e')}</div></div>`).join('')}
+      <button class="btn" id="skOk">Agregar ${sumBy(l,i=>i.qty)} a ${LOCS[loc]}</button><button class="btn ghost" id="skNo">No agregar, ya están contados</button>`;
+    $('#sk').querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{ loc=b.dataset.loc; draw(); });
+    $('#sk').querySelectorAll('.elot').forEach(c=>{ const i=l[+c.dataset.i], y=()=>{ const t=sheet.scrollTop; draw(); sheet.scrollTop=t; };
+      c.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ i.exp=addDays(i.exp,+b.dataset.e); y(); }); c.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ i.exp=e.target.value; y(); } }; });
+    $('#skS').onclick = ()=>shareText(recText(x)); $('#skNo').onclick = closeSheet;
+    $('#skOk').onclick = ()=>{ l.forEach(i=>addLot({cake:i.cake, size:i.size, loc, exp:i.exp, qty:i.qty, by:x.who}));
+      logAct('add', `Agregó del pedido recibido: ${l.map(i=>lotTxt({...i,loc},i.qty)).join('; ')}`); save(); closeSheet(); toast(`✅ ${sumBy(l,i=>i.qty)} agregados a ${LOCS[loc]}`); };
+  }; draw();
+}
+
 /* ================= EQUIPO (solo administradores) ================= */
+const KIND = {'':'Persona', tablet:'Tablet', pc:'PC del local'}, KIND_IC = {tablet:'📱', pc:'🖥️'};
+const inviteURL = t => location.origin + location.pathname + (Cloud.emu ? '?emu=1' : '') + '#invita=' + t;
+const liveInvites = () => invites.filter(i=>!i.used && i.exp>Date.now());
+async function dropInvites(slug){ await Promise.all(invites.filter(i=>i.slug===slug && !i.used).map(i=>Cloud.del('invites', i.id))); }
+/* crea el link y lo muestra para mandarlo */
+async function makeLink(o){
+  await dropInvites(Cloud.slug(o.name));
+  const t = await Cloud.createInvite(o, myName());
+  logAct('team', o.oldUid ? `Generó link para que ${o.name} restablezca su contraseña` : `Invitó a ${o.name} (${o.kind?KIND[o.kind]:o.role==='admin'?'administrador':'equipo'})`);
+  linkSheet({...o, id:t});
+}
+function linkSheet(i){
+  const url = inviteURL(i.id), dev = i.kind, txt = `Hola ${i.name}, ${i.oldUid?'con este link pones tu contraseña nueva':'este es tu acceso al inventario de Giandora. Ábrelo y pon tu propia contraseña'} (sirve una sola vez y vence en 7 días):\n${url}`;
+  openSheet(`<h2>🔗 Link de ${esc(i.name)}</h2>
+    <div class="desc">${dev ? `Ábrelo en <b>${dev==='pc'?'la PC del local':'la tablet'}</b> y ahí pon la contraseña.` : `Mándaselo solo a <b>${esc(i.name)}</b>. Al abrirlo pone su propia contraseña y nadie más la ve.`}</div>
+    <div class="linkbox">${esc(url)}</div>
+    <div class="hint" style="margin-top:8px">Sirve una sola vez y vence en 7 días. Quien tenga el link puede usarlo, así que no lo mandes a un grupo.</div>
+    <button class="btn" id="lkS">📤 Enviar link</button><button class="btn sec" id="lkC">📋 Copiar link</button><button class="btn danger" id="lkD">Cancelar este link</button>`);
+  $('#lkS').onclick = ()=>shareText(txt); $('#lkC').onclick = ()=>copyText(url);
+  $('#lkD').onclick = async ()=>{ try{ await Cloud.del('invites', i.id); closeSheet(); toast('Link cancelado'); }catch(err){ toast('No se pudo ('+(err.code||err.message)+')'); } };
+}
+const resetFor = u => makeLink({name:u.name, role:u.role, kind:u.kind||'', oldUid:u.id});
+function asksHTML(){
+  return asks.map(a=>{ const u = team.find(x=>x.slug===a.id && !x.replaced); return `<div class="ask">🔑 <b>${esc(u?u.name:a.id)}</b> quiere restablecer su contraseña.<br><small>Confirma con esa persona que sí lo pidió antes de darle el link.</small>
+    <div class="row2"><button class="btn sec" data-askno="${esc(a.id)}">Ignorar</button><button class="btn" data-askok="${esc(a.id)}" ${u&&u.active?'':'disabled style="opacity:.4"'}>Generar link</button></div></div>`; }).join('');
+}
 const teamList = () => team.filter(u=>!u.replaced).sort((a,b)=>(b.active-a.active) || (a.role==='admin'?0:1)-(b.role==='admin'?0:1) || a.name.localeCompare(b.name));
 function teamHTML(){
   const on = new Set(whoOnline().map(p=>p.name));
-  return teamList().map(u=>{ const last = logs.find(e=>e.by===u.name);
-    return `<button class="member ${u.role==='admin'?'adm':''} ${u.active?'':'no'}" data-member="${u.id}"><span class="av">${esc(u.name[0].toUpperCase())}</span>
-      <span class="i"><b>${esc(u.name)}</b><small>${u.role==='admin'?'Administrador':'Equipo'} · ${!u.active?'⛔ Desactivado':on.has(u.name)?'🟢 En línea':last?'Último: '+fmt(toStr(new Date(last.at)))+' '+hhmm(last.at):'Sin actividad reciente'}</small></span><span>✎</span></button>`; }).join('')
-    || '<div class="notice warn">Todavía no hay usuarios. Agrega a cada persona con su nombre y una contraseña.</div>';
+  const pend = liveInvites().map(i=>`<button class="member no" data-inv="${i.id}"><span class="av">🔗</span><span class="i"><b>${esc(i.name)}</b><small>${i.oldUid?'Link para restablecer contraseña':'Invitación pendiente'} · vence ${ddmm(toStr(new Date(i.exp)))}</small></span><span>›</span></button>`).join('');
+  return pend + teamList().map(u=>{ const last = logs.find(e=>e.by===u.name);
+    return `<button class="member ${u.role==='admin'?'adm':''} ${u.active?'':'no'}" data-member="${u.id}"><span class="av">${KIND_IC[u.kind]||esc(u.name[0].toUpperCase())}</span>
+      <span class="i"><b>${esc(u.name)}</b><small>${u.kind?KIND[u.kind]:u.role==='admin'?'Administrador':'Equipo'} · ${!u.active?'⛔ Desactivado':on.has(u.name)?'🟢 En línea':last?'Último: '+fmt(toStr(new Date(last.at)))+' '+hhmm(last.at):'Sin actividad reciente'}</small></span><span>✎</span></button>`; }).join('')
+    || '<div class="notice warn">Todavía no hay usuarios. Agrega a cada persona y mándale su link.</div>';
 }
 function memberForm(u){
-  let role = u ? u.role : 'equipo';
+  let role = u ? u.role : 'equipo', kind = u ? u.kind||'' : '';
   const self = u && Cloud.user.uid===u.id;
   openSheet(`<div id="tf"></div>`);
+  const fail = err => { console.error(err); toast('No se pudo ('+(err.code||err.message)+')'); };
   const draw = ()=>{
-    const nm = $('#tName') ? $('#tName').value : '', pw = $('#tPw') ? $('#tPw').value : '';
-    $('#tf').innerHTML = `<h2>${u ? esc(u.name) : 'Agregar persona'}</h2>
-      ${u ? '' : `<div class="desc">Con este nombre y contraseña va a entrar a la app.</div>
+    const nm = $('#tName') ? $('#tName').value : '';
+    $('#tf').innerHTML = `<h2>${u ? esc(u.name) : 'Agregar usuario'}</h2>
+      ${u ? '' : `<div class="desc">Se genera un link. La persona lo abre y pone su propia contraseña.</div>
+        <div class="lbl">¿Para quién es?</div>${segHTML('kind', [['','👤 Persona'],['tablet','📱 Tablet'],['pc','🖥️ PC']], kind)}
         <div class="lbl">Nombre de usuario</div><input class="inp" id="tName" maxlength="20" autocapitalize="words" autocomplete="off" placeholder="Ej. Ana" value="${esc(nm)}">`}
       ${self ? '<div class="notice ok">Este es tu usuario. Otro administrador puede cambiar tus permisos.</div>' : `
+        ${kind ? `<div class="hint" style="margin-top:8px">${kind==='tablet' ? 'La tablet abre directo en Recibir pedido.' : 'La PC abre directo en Cierre, con el botón para copiar a la calculadora.'}</div>` : `
         <div class="lbl">Permisos</div>
         ${segHTML('role', [['equipo','Equipo'],['admin','Administrador']], role)}
-        <div class="hint" style="margin-top:6px">${role==='admin' ? 'Ve el Panel y puede agregar o desactivar usuarios.' : 'Cuenta, vende, mueve y guarda cierres. No ve el Panel.'}</div>
-        <div class="lbl">${u ? '¿Olvidó su contraseña?' : 'Contraseña'}</div>
-        <input class="inp" id="tPw" type="text" autocomplete="off" autocapitalize="off" placeholder="${u?'Contraseña nueva':'Contraseña'} (mínimo 6)" value="${esc(pw)}">
-        <div class="hint" style="margin-top:6px">Pásasela en persona. Luego la puede cambiar tocando su nombre arriba.</div>
-        <button class="btn ${u?'sec':''}" id="tSave">${u ? 'Poner contraseña nueva' : 'Crear usuario'}</button>
+        <div class="hint" style="margin-top:6px">${role==='admin' ? 'Ve el Panel y puede agregar o desactivar usuarios.' : 'Cuenta, vende, mueve, recibe pedidos y guarda cierres. No ve el Panel.'}</div>`}
+        ${u && !u.active ? '' : `<button class="btn ${u?'sec':''}" id="tSave">${u ? '🔗 Link para poner contraseña nueva' : '🔗 Generar link'}</button>`}
         ${u ? `<button class="btn ${u.active?'danger':''}" id="tAct">${u.active ? '⛔ Desactivar usuario' : '✅ Volver a activar'}</button>` : ''}`}`;
     if (self) return;
+    $('#tf').querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{ const old = {tablet:'Tablet',pc:'PC'}; kind = b.dataset.kind; if (kind) role='equipo';
+      const v = $('#tName').value.trim(); if (!v || Object.values(old).includes(v)) $('#tName').value = old[kind]||''; draw(); });
     $('#tf').querySelectorAll('[data-role]').forEach(b=>b.onclick=async ()=>{
       const want = b.dataset.role; if (want===role) return;
       if (u){ if (!confirm(want==='admin' ? `¿Hacer administrador a ${u.name}?` : `¿Quitarle a ${u.name} los permisos de administrador?`)) return;
-        try{ await Cloud.updateUser(u.id, {role:want}); logAct('team', `Cambió los permisos de ${u.name} a ${want==='admin'?'administrador':'equipo'}`); toast('Permisos cambiados'); }catch(err){ return toast('No se pudo ('+(err.code||err.message)+')'); } }
+        try{ await dropInvites(u.slug); await Cloud.updateUser(u.id, {role:want}); logAct('team', `Cambió los permisos de ${u.name} a ${want==='admin'?'administrador':'equipo'}`); toast('Permisos cambiados'); }catch(err){ return fail(err); } }
       role = want; draw(); });
-    $('#tSave').onclick = async ()=>{
-      const name = u ? u.name : $('#tName').value.trim(), pass = $('#tPw').value, sl = Cloud.slug(name);
+    const sv = $('#tSave'); if (sv) sv.onclick = async ()=>{
+      if (u){ sv.disabled = true; try{ await resetFor(u); }catch(err){ fail(err); sv.disabled = false; } return; }
+      const name = $('#tName').value.trim(), sl = Cloud.slug(name);
       if (!sl) return toast('Escribe el nombre');
       if (['admin','refugio'].includes(sl)) return toast('Ese nombre está reservado, usa otro');
-      if (!u && team.some(x=>x.slug===sl && !x.replaced)) return toast('Ya existe un usuario con ese nombre');
-      if (pass.length<6) return toast('La contraseña debe tener al menos 6 caracteres');
-      $('#tSave').disabled = true;
-      try{ await Cloud.createUser(name, role, pass, myName());
-        logAct('team', u ? `Le puso contraseña nueva a ${name}` : `Creó el usuario ${name} (${role==='admin'?'administrador':'equipo'})`);
-        closeSheet(); toast(u ? `✅ ${name} ya puede entrar con la contraseña nueva` : `✅ Usuario ${name} creado`); }
-      catch(err){ console.error(err); toast('No se pudo ('+(err.code||err.message)+')'); if ($('#tSave')) $('#tSave').disabled = false; } };
+      if (team.some(x=>x.slug===sl && !x.replaced)) return toast('Ya existe un usuario con ese nombre');
+      sv.disabled = true;
+      try{ await makeLink({name, role, kind}); }catch(err){ fail(err); sv.disabled = false; } };
     const ac = $('#tAct'); if (ac) ac.onclick = async ()=>{
       if (u.active && !confirm(`¿Desactivar a ${u.name}? Se le cierra la app y ya no podrá entrar.`)) return;
       const next = !u.active;
-      try{ await Cloud.updateUser(u.id, {active:next}); logAct('team', `${next?'Volvió a activar':'Desactivó'} el usuario ${u.name}`); closeSheet(); toast(`${u.name} ${next?'activado':'desactivado'}`); }
-      catch(err){ toast('No se pudo ('+(err.code||err.message)+')'); } };
+      try{ await dropInvites(u.slug); await Cloud.updateUser(u.id, {active:next}); logAct('team', `${next?'Volvió a activar':'Desactivó'} el usuario ${u.name}`); closeSheet(); toast(`${u.name} ${next?'activado':'desactivado'}`); }
+      catch(err){ fail(err); } };
   };
   draw();
+}
+/* quitar de la bitácora los movimientos de cuando se estaba probando (solo ADMIN y solo los de 2026) */
+const TEST_END = '2027-01-01';
+function cleanLogs(){
+  const old = logs.filter(e=>e.at<TEST_END), names = [...new Set(old.map(e=>e.by||'?'))].sort();
+  const quitar = new Set(names.filter(n=>!['ADMIN','PC'].includes(n) && !team.some(u=>u.name===n)));
+  openSheet(`<div id="cl"></div>`);
+  const draw = ()=>{ const n = old.filter(e=>quitar.has(e.by||'?')).length;
+    $('#cl').innerHTML = `<h2>🧹 Limpiar bitácora de prueba</h2><div class="desc">Marca los nombres que quieres <b>quitar</b>. Se borran sus movimientos para siempre; el inventario y los cierres no cambian.</div>
+      <div class="chips multi">${names.map(x=>`<button data-cn="${esc(x)}" class="${quitar.has(x)?'on':''}">${quitar.has(x)?'✕ ':''}${esc(x)} (${old.filter(e=>(e.by||'?')===x).length})</button>`).join('')}</div>
+      ${n ? `<button class="hold" id="clH"><i></i><span>Borrar ${n} movimientos<small>mantén presionado 3 segundos</small></span></button>` : ''}<button class="btn sec" id="cancelX">Cancelar</button>`;
+    $('#cl').querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{ const x=b.dataset.cn; quitar.has(x)?quitar.delete(x):quitar.add(x); draw(); });
+    $('#cancelX').onclick = closeSheet;
+    if (n) holdButton($('#clH'), 3000, async ()=>{ const ids = old.filter(e=>quitar.has(e.by||'?')).map(e=>['del', e.id]);
+      try{ await Cloud.write('log', ids); logAct('team', `Limpió ${ids.length} movimientos de prueba`); closeSheet(); toast(`${ids.length} movimientos borrados`); }catch(err){ toast('No se pudo ('+(err.code||err.message)+')'); } });
+  }; draw();
 }
 
 /* ================= PANEL DEL SUPERVISOR (solo administradores) ================= */
@@ -1223,6 +1534,7 @@ function renderPanel(){
   if (logWho && !people.includes(logWho)) logWho = '';
 
   $('#v-pan').innerHTML = `
+    ${asksHTML()}
     <button class="addseason" id="goCat" style="border-style:solid;background:#fff">🍰 Bizcochos y temporada</button>
     <div class="section-t">Ahora mismo</div>
     <div class="tiles">
@@ -1238,7 +1550,7 @@ function renderPanel(){
 
     <div class="section-t">👥 Usuarios del equipo</div>
     ${teamHTML()}
-    <button class="btn sec" id="newMember" style="margin-bottom:6px">＋ Agregar persona</button>
+    <button class="btn sec" id="newMember" style="margin-bottom:6px">＋ Agregar usuario</button>
 
     <div class="section-t">Sobrante al cierre · últimos ${last.length} cierres</div>
     <div class="chart" id="sobr">
@@ -1263,11 +1575,20 @@ function renderPanel(){
     <div class="chart">${hist.length ? `<table class="pt"><tr><th>Fecha</th><th>Guardó</th><th>Hora</th><th style="text-align:right">Total</th></tr>
       ${hist.slice(0,14).map(h=>`<tr><td>${fmt(h.date)}${(h.edits||[]).length?' <span class="edtag">EDITADO</span>':''}</td><td>${esc(h.by||'—')}</td><td>${h.at?hhmm(h.at):'—'}</td><td class="n">${sum(h.lots)}</td></tr>`).join('')}</table>` : '<div class="muted">Sin cierres.</div>'}</div>
 
+    ${(rl=>rl.length?`<div class="section-t">🚚 Pedidos con diferencias · últimos 30 días</div>${rl.map(recCard).join('')}`:'')(recep.filter(x=>x.status==='cerrada' && x.date>=since30 && x.items.some(i=>i.g!==i.e)))}
     <div class="section-t">Bitácora completa · últimos 30 días</div>
+    ${Cloud.profile.root && logs.some(e=>e.at<TEST_END) ? '<button class="btn ghost" id="clean">🧹 Limpiar movimientos de prueba</button>' : ''}
     <div class="chips" style="margin-bottom:8px">${['',...people].map(n=>`<button data-who="${esc(n)}" class="${logWho===n?'on':''}">${esc(n||'Todos')}</button>`).join('')}</div>
     ${logList(log30.filter(e=>!logWho || (e.by||'?')===logWho))}`;
   $('#goCat').onclick = ()=>go('cat');
   $('#newMember').onclick = ()=>memberForm();
+  if ($('#clean')) $('#clean').onclick = cleanLogs;
+  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>linkSheet(invites.find(i=>i.id===b.dataset.inv)));
+  document.querySelectorAll('[data-askno]').forEach(b=>b.onclick=()=>Cloud.del('solicitudes', b.dataset.askno).catch(err=>toast('No se pudo ('+err.code+')')));
+  document.querySelectorAll('[data-askok]').forEach(b=>b.onclick=async ()=>{ b.disabled = true; const u = team.find(x=>x.slug===b.dataset.askok && !x.replaced);
+    try{ await resetFor(u); await Cloud.del('solicitudes', b.dataset.askok); }catch(err){ toast('No se pudo ('+(err.code||err.message)+')'); b.disabled = false; } });
+  document.querySelectorAll('#v-pan .hist .top').forEach(t=>t.onclick=()=>t.parentElement.classList.toggle('open'));
+  document.querySelectorAll('#v-pan [data-rshare]').forEach(b=>b.onclick=()=>shareText(recText(recep.find(z=>z.id===b.dataset.rshare))));
   document.querySelectorAll('[data-member]').forEach(b=>b.onclick=()=>memberForm(team.find(u=>u.id===b.dataset.member)));
   document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ logWho=b.dataset.who; const y=scrollY; renderPanel(); scrollTo(0,y); });
 
@@ -1312,7 +1633,7 @@ function calcSheet(){
 
 /* ================= HISTORIAL ================= */
 let histTab = 'c';
-const tabs2 = () => `<div class="tabs2"><button data-ht="c" class="${histTab==='c'?'on':''}">🗂️ Cierres</button><button data-ht="m" class="${histTab==='m'?'on':''}">🕘 Movimientos</button></div>`;
+const tabs2 = () => `<div class="tabs2"><button data-ht="c" class="${histTab==='c'?'on':''}">🗂️ Cierres</button><button data-ht="m" class="${histTab==='m'?'on':''}">🕘 Movimientos</button><button data-ht="r" class="${histTab==='r'?'on':''}">🚚 Llegadas</button></div>`;
 function logList(list){
   if (!list.length) return '<div class="empty">Sin movimientos todavía.</div>';
   let html = '', day = '';
@@ -1324,6 +1645,7 @@ function logList(list){
   return html;
 }
 function renderHist(){
+  if (histTab==='r'){ const l = recep.filter(x=>x.status==='cerrada'); $('#v-his').innerHTML = tabs2() + (l.map(recCard).join('') || '<div class="empty"><div class="big">🚚</div><p><b>Sin pedidos recibidos</b></p><p>Toca <b>+</b> y luego <b>Recibir pedido</b>.</p></div>'); return; }
   if (histTab==='m'){ $('#v-his').innerHTML = tabs2() + `<div class="muted">Lo que se hizo hoy y ayer, con quién y a qué hora.</div>` + logList(logs.filter(e=>e.act!=='login'&&e.act!=='logout' || Cloud.isAdmin)); return; }
   if (!hist.length){ $('#v-his').innerHTML = tabs2() + `<div class="empty"><div class="big">🗂️</div><p><b>Sin cierres guardados</b></p><p>En la pestaña <b>Cierre</b> toca “Guardar cierre en historial” al final del día.</p></div>`; return; }
   $('#v-his').innerHTML = tabs2() + `<button class="btn" id="xlsAll" style="margin-top:0;margin-bottom:14px">📊 Exportar todo el historial a Excel</button>` +
@@ -1343,6 +1665,7 @@ function renderHist(){
 }
 $('#v-his').addEventListener('click', e=>{
   const tb = e.target.closest('[data-ht]'); if (tb){ histTab = tb.dataset.ht; renderHist(); return; }
+  const rs = e.target.closest('[data-rshare]'); if (rs) return shareText(recText(recep.find(z=>z.id===rs.dataset.rshare)));
   const x = e.target.closest('[data-hx]'), del = e.target.closest('[data-hdel]'), top = e.target.closest('.top');
   if (x){ const h=hist.find(z=>z.id===x.dataset.hx); exportXLSX(lotRows(h.date,h.lots,editNote(h)), `Giandora_${h.date}.xlsx`); }
   else if (del){ if(confirm('¿Borrar este cierre del historial?')){ const hd=hist.find(z=>z.id===del.dataset.hdel); if(hd) logAct('hdel', `Borró el cierre del ${ddmm(hd.date)}`); hist=hist.filter(z=>z.id!==del.dataset.hdel); save(); renderHist(); } }
@@ -1490,18 +1813,58 @@ $('#loginForm').onsubmit = async e=>{
   catch(err){ justIn = false; $('#lgErr').textContent = err.code==='app/no-user' ? 'No existe ese usuario. Revisa cómo está escrito o pídelo al administrador.' : /too-many/.test(err.code||'') ? 'Demasiados intentos. Espera unos minutos.' : /invalid|wrong|credential|password/i.test(err.code||'') ? 'Contraseña incorrecta' : /network|unavailable/i.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo entrar ('+(err.code||err.message)+')'; }
   finally{ $('#lgBtn').disabled = false; }
 };
+/* ver u ocultar la contraseña */
+document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{ const i=$('#'+b.dataset.eye), ver=i.type==='password'; i.type = ver?'text':'password'; b.textContent = ver?'🙈':'👁️'; b.setAttribute('aria-label', ver?'Ocultar contraseña':'Ver contraseña'); });
+$('#lgForgot').onclick = async ()=>{
+  const name = $('#lgName').value.trim(), out = $('#lgErr');
+  if (!name){ out.textContent = 'Primero escribe tu nombre arriba.'; return $('#lgName').focus(); }
+  if (!window.Cloud) return;
+  if (Cloud.slug(name)==='admin'){ out.textContent = 'La contraseña de ADMIN se cambia desde Firebase.'; return; }
+  if (!confirm(`¿Avisar al administrador que ${name} quiere restablecer su contraseña?`)) return;
+  try{ const ok = await Cloud.askReset(name); out.textContent = ok ? '✅ Listo. El administrador te mandará un link para poner una nueva.' : 'No existe ese usuario. Revisa cómo está escrito.'; }
+  catch(err){ out.textContent = /unavailable|network/.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo avisar ('+(err.code||err.message)+')'; }
+};
+/* link de invitación: …#invita=CÓDIGO. Va después del # para que el código no llegue al servidor de la página */
+let joinInv = null;
+const showJoin = on => { $('#joinForm').style.display = on?'':'none'; $('#loginForm').style.display = on?'none':''; };
+async function openInvite(){
+  const m = location.hash.match(/^#invita=([0-9a-f]+)$/); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  loginBox.classList.remove('hide');
+  for (let i=0; !window.Cloud && i<60; i++) await new Promise(r=>setTimeout(r,200));
+  let msg = '';
+  try{ joinInv = await Cloud.invite(m[1]); if (!joinInv) msg = 'Este link ya se usó o venció. Pide otro al administrador.'; }
+  catch(err){ msg = 'No se pudo abrir el link. Revisa el internet y vuelve a abrirlo.'; }
+  if (!joinInv){ if (Cloud && Cloud.user){ loginBox.classList.add('hide'); toast(msg); } else $('#lgErr').textContent = msg; return; }
+  $('#jnHi').textContent = `¡Hola, ${joinInv.name}!`; $('#jnUser').value = joinInv.name;
+  $('#jnTxt').textContent = joinInv.oldUid ? 'Pon tu contraseña nueva. Nadie más la puede ver.' : `Tu usuario es “${joinInv.name}”. Pon una contraseña que solo tú sepas.`;
+  showJoin(true);
+}
+$('#jnNo').onclick = ()=>{ joinInv = null; showJoin(false); if (Cloud.user) loginBox.classList.add('hide'); };
+$('#joinForm').onsubmit = async e=>{
+  e.preventDefault(); const a=$('#jnA').value, b=$('#jnB').value, out=$('#jnErr'), inv=joinInv;
+  if (a.length<6) return out.textContent = 'Debe tener al menos 6 caracteres';
+  if (a!==b) return out.textContent = 'Las dos contraseñas no son iguales';
+  $('#jnBtn').disabled = true; out.textContent = ''; joinInv = null; justIn = true;
+  try{ await Cloud.join(inv, a); $('#jnA').value = $('#jnB').value = ''; showJoin(false); }
+  catch(err){ console.error(err); joinInv = inv; justIn = false; out.textContent = err.code==='permission-denied' ? 'Este link ya no sirve. Pide otro al administrador.' : /network|unavailable/.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo guardar ('+(err.code||err.message)+')'; }
+  finally{ $('#jnBtn').disabled = false; }
+};
+addEventListener('hashchange', openInvite); setTimeout(openInvite);
+let homeFor = '';
 window.addEventListener('cloud-auth', e=>{
   const u = e.detail;
   document.body.classList.toggle('admin', !!(u && Cloud.isAdmin));
   if (u){
     if (Cloud.profile.name) localStorage.setItem('gd_name', Cloud.profile.name);
     else if (!myName()) return Cloud.logout();
-    loginBox.classList.add('hide'); $('#lgErr').textContent = '';
+    if (!joinInv){ loginBox.classList.add('hide'); showJoin(false); } $('#lgErr').textContent = '';
     if (justIn){ justIn = false; logAct('login', Cloud.isAdmin ? 'Entró como administrador' : 'Entró a la app'); }
     if (view==='pan' && !Cloud.isAdmin) go('inv');
-    startSync(); startPresence(); }
-  else { loginBox.classList.remove('hide'); closeSheet(); if (Cloud.message) $('#lgErr').textContent = Cloud.message;
-    clearInterval(presTimer); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; team=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
+    startSync(); startPresence();
+    if (homeFor !== u.uid){ homeFor = u.uid; const k = Cloud.profile.kind; if (k==='tablet') go('rec'); if (k==='pc') go('rep'); } }
+  else { homeFor = ''; loginBox.classList.remove('hide'); closeSheet(); if (Cloud.message) $('#lgErr').textContent = Cloud.message;
+    clearInterval(presTimer); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; team=[]; recep=[]; invites=[]; asks=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
   updateMe();
 });
 addEventListener('online', updateMe); addEventListener('offline', updateMe);

@@ -1,11 +1,11 @@
 /* Conexión con Firebase: inicio de sesión de la tienda + datos compartidos en tiempo real.
    La app (index.html) habla con esto a través de window.Cloud. */
-import { initializeApp, deleteApp } from './lib/firebase/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, connectAuthEmulator, initializeAuth,
-         inMemoryPersistence, createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider }
+import { initializeApp } from './lib/firebase/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, connectAuthEmulator,
+         createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider }
   from './lib/firebase/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache,
-         collection, doc, onSnapshot, writeBatch, setDoc, deleteDoc, query, where, getDocs, getDocFromServer, updateDoc,
+         collection, doc, onSnapshot, writeBatch, setDoc, deleteDoc, query, where, getDocFromServer, updateDoc, serverTimestamp,
          connectFirestoreEmulator }
   from './lib/firebase/firebase-firestore.js';
 
@@ -34,7 +34,7 @@ if (emu) {
 }
 
 const col = name => collection(db, ...BASE, name);
-let unsubs = [], unProfile = null;
+let unsubs = [], unProfile = null, joining = false;
 
 const Cloud = {
   emu,
@@ -68,26 +68,48 @@ const Cloud = {
     await updatePassword(u, newPw);
   },
 
-  /* Crea el usuario de una persona (o le da una cuenta nueva si olvidó su contraseña).
-     Se hace en una conexión aparte para no cerrar la sesión del administrador. */
-  async createUser(name, role, pw, by) {
-    const s = slug(name), alta = initializeApp(config, 'alta' + Date.now());
+  /* Invitación: un link con un código secreto imposible de adivinar. La persona lo abre y pone su propia
+     contraseña; el administrador nunca la ve. oldUid: cuenta que se apaga si es para restablecer. */
+  async createInvite({ name, role, kind, oldUid = '' }, by) {
+    const t = [...crypto.getRandomValues(new Uint8Array(20))].map(b => b.toString(16).padStart(2, '0')).join('');
+    await setDoc(doc(db, ...BASE, 'invites', t), { id: t, name, slug: slug(name), role, kind, oldUid,
+      used: false, exp: Date.now() + 7 * 864e5, at: new Date().toISOString(), by });
+    return t;
+  },
+  async invite(t) {
+    if (!/^[0-9a-f]{40}$/.test(t)) return null;
+    const d = await getDocFromServer(doc(db, ...BASE, 'invites', t));
+    return d.exists() && !d.data().used && d.data().exp > Date.now() ? d.data() : null;
+  },
+  async join(inv, pw) {
+    joining = true;
     try {
-      const a = initializeAuth(alta, { persistence: inMemoryPersistence });
-      if (emu) connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true });
+      /* si había otra cuenta abierta en este aparato, primero se cierra por completo */
+      if (auth.currentUser) { await signOut(auth); attach(null); }
       let cred, email;
       for (let v = 1; !cred; v++) {
-        email = `${s}${v > 1 ? '.' + v : ''}@giandora.app`;
-        try { cred = await createUserWithEmailAndPassword(a, email, pw); }
+        email = `${inv.slug}${v > 1 ? '.' + v : ''}@giandora.app`;
+        try { cred = await createUserWithEmailAndPassword(auth, email, pw); }
         catch (e) { if (e.code !== 'auth/email-already-in-use' || v >= 30) throw e; }
       }
-      const uid = cred.user.uid, old = await getDocs(query(col('users'), where('slug', '==', s)));
-      const b = writeBatch(db);
-      old.forEach(d => b.update(d.ref, { active: false, replaced: true }));
-      b.set(doc(db, ...BASE, 'users', uid), { id: uid, name, slug: s, role, active: true, at: new Date().toISOString(), by });
-      b.set(doc(db, ...BASE, 'logins', s), { email });
-      await b.commit();
-    } finally { deleteApp(alta).catch(() => {}); }
+      const u = cred.user, b = writeBatch(db), at = n => doc(db, ...BASE, ...n);
+      try {
+        b.set(at(['users', u.uid]), { id: u.uid, name: inv.name, slug: inv.slug, role: inv.role, kind: inv.kind, active: true, at: new Date().toISOString(), by: inv.by, invite: inv.id });
+        b.update(at(['invites', inv.id]), { used: true, usedBy: u.uid });
+        b.set(at(['logins', inv.slug]), { email });
+        if (inv.oldUid) b.update(at(['users', inv.oldUid]), { active: false, replaced: true, replacedBy: u.uid });
+        await b.commit();
+      } catch (e) { await u.delete().catch(() => {}); throw e; }
+      joining = false; attach(u);
+    } finally { joining = false; }
+  },
+  /* Deja un aviso en el Panel. true = avisado, false = no existe ese usuario */
+  async askReset(name) {
+    const s = slug(name) || '-';
+    if (!(await getDocFromServer(doc(db, ...BASE, 'logins', s))).exists()) return false;
+    try { await setDoc(doc(db, ...BASE, 'solicitudes', s), { id: s, at: serverTimestamp() }); }
+    catch (e) { if (e.code !== 'permission-denied') throw e; }   // ya había un aviso pendiente
+    return true;
   },
   updateUser: (uid, patch) => updateDoc(doc(db, ...BASE, 'users', uid), patch),
 
@@ -126,7 +148,7 @@ function ready(u, profile) {
   if (Cloud.user && p && p.name === profile.name && p.role === profile.role) return;   // nada importante cambió
   Cloud.stopAll(); Cloud.user = u; Cloud.profile = profile; emit();
 }
-onAuthStateChanged(auth, u => {
+function attach(u) {
   if (unProfile) { unProfile(); unProfile = null; }
   Cloud.stopAll(); Cloud.user = null; Cloud.profile = null;
   if (!u) return emit();
@@ -139,7 +161,8 @@ onAuthStateChanged(auth, u => {
     if (!d || !d.active) return Cloud.kick(d && d.replaced ? 'Tu contraseña cambió. Entra con la nueva.' : 'Este usuario está desactivado. Habla con el administrador.');
     ready(u, d);
   }, () => Cloud.kick('No se pudo abrir tu usuario. Habla con el administrador.'));
-});
+}
+onAuthStateChanged(auth, u => { if (!joining) attach(u); });
 
 window.Cloud = Cloud;
 window.dispatchEvent(new Event('cloud-loaded'));
