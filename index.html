@@ -285,7 +285,64 @@
   table.pt{width:100%;border-collapse:collapse;font-size:13px} table.pt td,table.pt th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
   table.pt th{font-size:11px;color:var(--muted);text-transform:uppercase} table.pt td.n{text-align:right;font-weight:800}
   .muted{color:var(--muted);font-size:13px}
-  tr.sz td{background:#faf5f0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:5px 4px}
+
+  /* tamaños: cada uno con su color en toda la app */
+  :root{--fam:#5b2d8e;--med:#0b7285;--ind:#c2255c;--fam-bg:#f3edfa;--med-bg:#e6f4f6;--ind-bg:#fdeef4}
+  .z-fam{--z:var(--fam);--zb:var(--fam-bg)} .z-med{--z:var(--med);--zb:var(--med-bg)} .z-ind{--z:var(--ind);--zb:var(--ind-bg)}
+  .szp{display:inline-block;background:var(--z);color:#fff;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:8px;vertical-align:middle}
+  .szblk{border:2px solid var(--z);border-radius:14px;overflow:hidden;margin-top:12px}
+  .szh{display:flex;align-items:center;justify-content:space-between;background:var(--z);color:#fff;padding:10px 14px;font-weight:800;font-size:19px;letter-spacing:1px;text-transform:uppercase}
+  .szh b{background:#fff;color:var(--z);border-radius:99px;min-width:36px;text-align:center;padding:2px 10px;font-size:18px;letter-spacing:0}
+  .szr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
+  .szh + .szr{border-top:0}
+  .szr .t{flex:1;min-width:0;font-weight:600;font-size:15px}
+  .szr .n{font-size:20px;font-weight:800;color:var(--z)}
+  .szr .dot{width:42px;height:42px;flex:0 0 42px}
+  .seg button.on[class*="z-"]{background:var(--z);border-color:var(--z)}
+  .szf{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr 1.2fr;gap:6px}
+  .szf button{border:2px solid var(--z,var(--brand));color:var(--z,var(--brand));background:#fff;border-radius:12px;padding:9px 2px;font-weight:800;font-size:13px;white-space:nowrap}
+  .szf button.on{background:var(--z,var(--brand));color:#fff}
+  #invSize{margin-bottom:12px}
+  .lot .dot{width:58px;height:58px;flex-basis:58px}
+  .lot .name{white-space:normal;line-height:1.2;margin-bottom:5px}
+  .lot .pill{padding:4px 9px;margin-left:0} .lot .szp{margin-right:6px} .lot .edit{white-space:nowrap}
+
+  /* agregar: buscador + fotos */
+  .addtop{position:sticky;top:var(--hh,90px);z-index:4;background:var(--cream);margin:-14px -14px 10px;padding:12px 14px 8px;display:grid;gap:8px}
+  .addrow1{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}
+  .locbtn{background:var(--brand);color:#fff;border-radius:14px;padding:6px 10px;font-weight:800;font-size:15px;line-height:1.15} .locbtn small{display:block;font-weight:600;font-size:11px;opacity:.8}
+  .search{position:relative}
+  .search input{width:100%;font:inherit;font-size:17px;padding:12px 44px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+  .search input:focus{outline:none;border-color:var(--brand)}
+  .search .lens{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+  .search button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;font-weight:800;color:var(--muted)}
+  .addtop .tabs2{margin:0} .addtop .tabs2 button{padding:9px 2px;font-size:14px}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media (min-width:560px){.pgrid{grid-template-columns:repeat(4,1fr)}}
+  .ptile{position:relative;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(74,36,24,.14);display:flex;flex-direction:column;text-align:center;border:3px solid var(--z,transparent)}
+  .ptile:active{transform:scale(.97)}
+  .ptile .im{width:100%;aspect-ratio:1;background:#eee;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:28px}
+  .ptile img{width:100%;height:100%;object-fit:cover;display:block}
+  .ptile .n{padding:6px 4px 8px;font-size:13px;font-weight:700;line-height:1.15;flex:1;display:flex;align-items:center;justify-content:center}
+  .ptile .se{position:absolute;left:5px;top:5px;background:#fff;border-radius:99px;padding:2px 6px;font-size:13px}
+  .cnt{background:var(--green);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:3px 9px}
+  .ptile .cnt{position:absolute;right:5px;top:5px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cake .cnt{position:absolute;right:6px;bottom:6px} .cnt{white-space:nowrap}
+  .cake .dot{width:52px;height:52px;flex-basis:52px}
+
+  /* barra de abajo: el botón + siempre al centro */
+  nav{display:grid;grid-template-columns:repeat(5,1fr);padding-left:max(6px,calc((100vw - 640px)/2));padding-right:max(6px,calc((100vw - 640px)/2))}
+  nav .add{justify-self:center} nav .add.on{color:#fff}
+  body.admin nav button.cat{display:none}
+  button:focus{outline:none} button:focus-visible{outline:3px solid #c98b6b;outline-offset:1px}
+
+  /* equipo */
+  .member{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:6px}
+  .member .av{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 38px}
+  .member.adm .av{background:#ffd27a;color:#5a3a00} .member.no{opacity:.6} .member.no .av{background:#bbb;color:#fff}
+  .member .i{flex:1;min-width:0} .member small{display:block;color:var(--muted)}
+  .duo{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px} .duo:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -301,8 +358,8 @@
   <h1>GIANDORA</h1>
   <p>Inventario compartido de la tienda</p>
   <form id="loginForm" autocomplete="on">
-    <input class="inp" id="lgName" placeholder="Tu nombre" maxlength="20" autocomplete="nickname" autocapitalize="words" required>
-    <input class="inp" id="lgPass" type="password" placeholder="Contraseña de la tienda" autocomplete="current-password" required>
+    <input class="inp" id="lgName" placeholder="Tu usuario (tu nombre)" maxlength="20" autocomplete="username" autocapitalize="words" required>
+    <input class="inp" id="lgPass" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
     <button class="btn" id="lgBtn" type="submit">Entrar</button>
     <div class="err" id="lgErr"></div>
   </form>
@@ -312,6 +369,7 @@
   <section class="view on" id="v-inv">
     <div id="installBox"></div>
     <div class="locseg" id="invLoc"></div>
+    <div class="szf" id="invSize"></div>
     <div class="stats">
       <button class="stat r" data-f="r"><b id="sR">0</b><span>Caducados</span></button>
       <button class="stat a" data-f="a"><b id="sA">0</b><span>Por caducar</span></button>
@@ -331,7 +389,7 @@
   <button data-v="rep"><span class="ic">📤</span>Cierre</button>
   <button data-v="add" class="add" aria-label="Agregar">+</button>
   <button data-v="his"><span class="ic">🗂️</span>Historial</button>
-  <button data-v="cat"><span class="ic">🍰</span>Bizcochos</button>
+  <button data-v="cat" class="cat"><span class="ic">🍰</span>Bizcochos</button>
   <button data-v="pan" class="adm"><span class="ic">📊</span>Panel</button>
 </nav>
 
@@ -347,6 +405,7 @@
 <script src="lib/app.js"></script>
 <script src="firebase-config.js"></script>
 <script src="excel-map.js"></script>
+<script src="fotos.js"></script>
 <script type="module" src="cloud.js"></script>
 <script>
 /* ================= CATÁLOGO ================= */
@@ -391,7 +450,13 @@ const saveCustom = () => push('custom');
 const seasonActive = c => !c.until || c.until >= today();
 const allCakes = () => [...custom, ...BASE_CAKES];
 const cakeById = id => allCakes().find(c=>c.id===id) || {n:'(eliminado)',c:'#999',v:5,s:['ind','med','fam'],a:''};
-const dotHTML = (c, attrs='') => c.img ? `<div class="dot ph" ${attrs}><img src="${c.img}" alt=""></div>` : `<div class="dot" style="background:${c.c}" ${attrs}>${esc(initials(c.n))}</div>`;
+/* foto: la que subió la tienda; si no, la de la web de Giandora (del tamaño pedido o la más parecida) */
+const imgOf = (c, z) => { if (c.img) return c.img; const f = (window.FOTOS||{})[c.id]; return f ? f[z] || f.med || f.fam || f.ind : ''; };
+const dotHTML = (c, attrs='', z) => imgOf(c,z) ? `<div class="dot ph" ${attrs}><img src="${imgOf(c,z)}" alt="" loading="lazy"></div>` : `<div class="dot" style="background:${c.c}" ${attrs}>${esc(initials(c.n))}</div>`;
+const SIZE_IC = {fam:'🎂', med:'🍰', ind:'🧁'};
+const sizePill = z => `<span class="szp z-${z}">${SIZES[z]}</span>`;
+/* botones para filtrar por tamaño (color igual en toda la app) */
+const sizeFilter = cur => [['all','Todos'],['ind','🧁 Indiv.'],['med','🍰 Mediano'],['fam','🎂 Familiar']].map(([k,t])=>`<button data-zf="${k}" class="${k==='all'?'':'z-'+k} ${cur===k?'on':''}">${t}</button>`).join('');
 const initials = n => n.replace(/\(.*\)/,'').split(/\s+/).filter(w=>w.length>2||/\d/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('') || n[0];
 
 /* ================= FECHAS ================= */
@@ -475,11 +540,14 @@ function firstServerSync(name){
 function startSync(){
   firstServerSync.done = false; gotServer.clear();
   for (const n of ['lots','hist','custom'])
-    Cloud.listen(n, (docs, meta)=>applyRemote(n, docs, meta), err=>{ console.error(err); toast('⚠️ Sin permiso para leer los datos ('+err.code+')'); });
+    Cloud.listen(n, (docs, meta)=>applyRemote(n, docs, meta), err=>{ console.error(err);
+      if (err.code==='permission-denied' && Cloud.profile && Cloud.profile.old) return Cloud.kick('Ahora cada quien tiene su propio usuario. Pídele el tuyo al administrador.');
+      if (Cloud.user) toast('⚠️ Sin permiso para leer los datos ('+err.code+')'); });
   listenLog();
+  team = []; if (Cloud.isAdmin) Cloud.listen('users', docs=>{ team = docs; if (view==='pan') render(); }, err=>console.error(err));
 }
 /* ================= BITÁCORA ================= */
-let logs = [];
+let logs = [], team = [], justIn = false;
 function logAct(act, txt, extra={}){
   if (!window.Cloud || !Cloud.user) return;
   const e = JSON.parse(JSON.stringify({id:uid(), at:new Date().toISOString(), by:myName(), act, txt, ...extra}));
@@ -556,11 +624,12 @@ $('#scrim').onclick = closeSheet;
   sheet.addEventListener('touchend', ()=>{ if(y0===null) return; sheet.style.transition=''; if (dy>90) closeSheet(); else sheet.style.transform=''; y0=null; });
 })();
 
-let view='inv', filter=null, invLoc='all', addLoc=null;
+let view='inv', filter=null, invLoc='all', invSize='all', addLoc=null;
 function go(v){
   if (v==='add' && view!=='add') addLoc = null;   // al tocar + siempre pregunta Vitrina o Refrigerador
-  view = v;
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  view = v; addQ = ''; $('#v-add').dataset.k = '';
+  const tab = v==='cat' && document.body.classList.contains('admin') ? 'pan' : v;   // ADMIN abre Bizcochos desde el Panel
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   const sec = v==='cat' ? 'add' : v;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+sec));
   render(); window.scrollTo(0,0);
@@ -568,6 +637,7 @@ function go(v){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('.stat').forEach(b=>b.onclick=()=>{ filter = filter===b.dataset.f ? null : b.dataset.f; renderInv(); });
 
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh', $('header').offsetHeight+'px')).observe($('header'));
 function render(){
   $('#hdrDate').textContent = fmtLong(today());
   if (view==='inv') renderInv();
@@ -583,7 +653,8 @@ function renderInv(){
   const cntLoc = k => lots.filter(l=>k==='all'||l.loc===k).reduce((s,l)=>s+l.qty,0);
   $('#invLoc').innerHTML = [['all','Todo'],['vit','🏪 Vitrina'],['ref','❄️ Refri']].map(([k,t])=>
     `<button data-loc="${k}" class="${invLoc===k?'on':''}">${t} (${cntLoc(k)})</button>`).join('');
-  const base = lots.filter(l=>invLoc==='all'||l.loc===invLoc);
+  $('#invSize').innerHTML = sizeFilter(invSize);
+  const base = lots.filter(l=>(invLoc==='all'||l.loc===invLoc) && (invSize==='all'||l.size===invSize));
   const cnt={r:0,a:0,g:0}; base.forEach(l=>cnt[status(l.exp).k]+=l.qty);
   $('#sR').textContent=cnt.r; $('#sA').textContent=cnt.a; $('#sG').textContent=cnt.g;
   document.querySelectorAll('.stat').forEach(b=>b.classList.toggle('sel', b.dataset.f===filter));
@@ -600,10 +671,10 @@ function renderInv(){
     html += `<div class="section-t">${title}</div>`;
     html += g.map(l=>{ const c=cakeById(l.cake), st=status(l.exp);
       return `<div class="lot ${st.k}">
-        ${dotHTML(c, `data-edit="${l.id}"`)}
+        ${dotHTML(c, `data-edit="${l.id}"`, l.size)}
         <div class="info" data-edit="${l.id}">
-          <div class="name">${esc(c.n)} <span class="edit">✎</span></div>
-          <div><span class="pill" style="margin-left:0">${SIZE_SHORT[l.size]}</span><span class="pill loc ${l.loc}">${LOC_IC[l.loc]} ${LOCS[l.loc]}</span></div>
+          <div class="name">${esc(c.n)}<span class="edit">&nbsp;✎</span></div>
+          <div>${sizePill(l.size)}<span class="pill loc ${l.loc}">${LOC_IC[l.loc]} ${LOCS[l.loc]}</span></div>
           <div class="meta"><span class="when">${st.t}</span> · ${fmt(l.exp)}${l.by?` <span class="by">· ${esc(l.by)}</span>`:''}</div>
         </div>
         <div class="qty"><button data-dec="${l.id}" aria-label="Vendido uno">−</button><b>${l.qty}</b><button data-inc="${l.id}">+</button></div>
@@ -617,6 +688,7 @@ function renderInv(){
   $('#wipe').onclick = wipeSheet;
 }
 $('#invLoc').addEventListener('click', e=>{ const b=e.target.closest('[data-loc]'); if(b){ invLoc=b.dataset.loc; renderInv(); } });
+$('#invSize').addEventListener('click', e=>{ const b=e.target.closest('[data-zf]'); if(b){ invSize=b.dataset.zf; renderInv(); } });
 $('#lots').addEventListener('click', e=>{
   const t = e.target.closest('[data-dec],[data-inc],[data-edit]'); if(!t) return;
   if (t.dataset.edit) return editLot(t.dataset.edit);
@@ -644,7 +716,7 @@ function purgeSheet(){
   openSheet(`
     <h2>¿Retirar caducados?</h2>
     <div class="desc">Se quitarán del inventario <b>${n} bizcochos caducados</b>:</div>
-    <div class="card">${exp.map(l=>`<div style="padding:4px 0">⛔ ${esc(cakeById(l.cake).n)} <span class="pill">${SIZE_SHORT[l.size]}</span><span class="pill loc ${l.loc}">${LOC_IC[l.loc]}</span> ×${l.qty} <small style="color:var(--muted)">(${ddmm(l.exp)})</small></div>`).join('')}</div>
+    <div class="card">${exp.map(l=>`<div style="padding:4px 0">⛔ ${esc(cakeById(l.cake).n)} ${sizePill(l.size)}<span class="pill loc ${l.loc}">${LOC_IC[l.loc]}</span> ×${l.qty} <small style="color:var(--muted)">(${ddmm(l.exp)})</small></div>`).join('')}</div>
     <button class="hold" id="hold"><i></i><span>Mantén presionado para retirar<small>3 segundos</small></span></button>
     <button class="btn sec" id="cancelX">Cancelar</button>`);
   $('#cancelX').onclick = closeSheet;
@@ -697,10 +769,27 @@ function saveSheet(){
 }
 
 /* ================= AGREGAR ================= */
+let addMode = localStorage.getItem('gd_addmode') || 'fotos', addSize = 'all', addQ = '';
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* otras palabras con las que la gente los busca */
+const ALIAS = {'3leches-lotus':'tres leches', 'happy-birthday':'cumpleanos hbd', 'platano-nutella':'nutella', 'petti-navideno':'nutella petit',
+  'zarzamora-monk':'sin azucar', 'tortuga-monk':'sin azucar', 'ferrero-baileys':'bailey', 'espresso-tiramisu':'expreso cafe', 'red-velvet':'terciopelo rojo', 'bruce-bruce':'chocolate'};
+/* al buscar 'zana' sale antes Zanahoria que Manzana */
+const startsLike = c => norm(c.n).split(/[^a-z0-9]+/).some(w=>w.startsWith(norm(addQ).trim().split(/\s+/)[0]));
+const matches = c => norm(addQ).split(/\s+/).filter(Boolean).every(w=>norm(c.n+' '+(ALIAS[c.id]||'')).includes(w));
+/* más comunes primero: en cuántos de los últimos 30 cierres apareció cada uno (el de hoy no cuenta,
+   para que la lista no se mueva mientras cuentan). Sin historial se usa este orden. */
+const COMMON = ['platano-nutella','red-velvet','zanahoria','3leches-lotus','espresso-tiramisu','bruce-bruce','ferrero-baileys','valentina','tortuga-monk','happy-birthday','mazapan','manzana-praline','zarzamora','macadamia'];
+function sortCommon(list){
+  const p = {}, rank = id => { const i=COMMON.indexOf(id); return i<0 ? 99 : i; };
+  hist.filter(h=>h.date<today()).slice(0,30).forEach(h=>new Set(h.lots.map(l=>l.cake)).forEach(id=>p[id]=(p[id]||0)+1));
+  return [...list].sort((a,b)=>(p[b.id]||0)-(p[a.id]||0) || rank(a.id)-rank(b.id) || a.n.localeCompare(b.n));
+}
 function renderAdd(){
-  const info = view==='cat';
+  const info = view==='cat', box = $('#v-add');
   if (!info && !addLoc){
-    $('#v-add').innerHTML = `
+    box.dataset.k = '';
+    box.innerHTML = `
       <div class="section-t" style="margin-top:4px">¿Dónde estás contando?</div>
       <div class="pickloc">
         <button data-pick="vit"><span class="em">🏪</span><div><b>Vitrina</b><span>Bizcochos en exhibición</span></div></button>
@@ -708,31 +797,69 @@ function renderAdd(){
       </div>`;
     return;
   }
+  /* lo de arriba solo se rehace si cambia de modo, así no se cierra el teclado mientras escriben */
+  const key = [view, addLoc, addMode].join('|');
+  if (box.dataset.k !== key){
+    box.dataset.k = key;
+    box.innerHTML = `<div class="addtop">
+        ${info ? '' : `<div class="addrow1"><button class="locbtn" id="chgLoc">${LOC_IC[addLoc]} ${LOCS[addLoc]}<small>toca para cambiar</small></button>
+          <div class="tabs2"><button data-am="fotos" class="${addMode==='fotos'?'on':''}">🖼️ Fotos</button><button data-am="lista" class="${addMode==='lista'?'on':''}">📋 Lista</button></div></div>`}
+        <div class="search"><span class="lens">🔍</span><input id="addQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar bizcocho…" value="${esc(addQ)}" aria-label="Buscar bizcocho"><button id="addQx" aria-label="Borrar búsqueda">✕</button></div>
+        ${!info && addMode==='fotos' ? `<div class="szf" id="addSize"></div>` : ''}
+      </div>
+      ${info ? `<button class="addseason" id="newSeason">🍂 ＋ Agregar bizcocho de temporada</button>` : ''}
+      <div id="addList"></div>`;
+    const q = $('#addQ');
+    q.oninput = ()=>{ addQ = q.value; drawAddList(); };
+    q.onkeydown = e=>{ if (e.key==='Enter'){ q.blur(); const all=$('#addList').querySelectorAll('[data-cake]'); if (addQ.trim() && all.length===1) all[0].click(); } };
+    $('#addQx').onclick = ()=>{ addQ = q.value = ''; drawAddList(); q.focus(); };
+    const ns=$('#newSeason'); if(ns) ns.onclick=()=>seasonForm();
+    const ch=$('#chgLoc'); if(ch) ch.onclick=()=>{ addLoc=null; renderAdd(); };
+  }
+  drawAddList();
+}
+function drawAddList(){
+  const info = view==='cat', photos = !info && addMode==='fotos';
+  $('#addQx').style.display = addQ ? '' : 'none';
+  if (photos) $('#addSize').innerHTML = sizeFilter(addSize);
+  const counted = c => info ? 0 : lots.filter(l=>l.loc===addLoc && l.cake===c.id && (!photos || addSize==='all' || l.size===addSize)).reduce((s,l)=>s+l.qty,0);
+  const badge = c => { const n=counted(c); return n ? `<span class="cnt" title="Ya contados aquí">✓ ${n}</span>` : ''; };
   const card = c => { const act = !c.season || seasonActive(c);
     return `<button class="cake ${c.season?'season':''} ${act?'':'ended'}" data-cake="${c.id}">
       ${c.season ? `<span class="ribbon">${act?'🍂 TEMPORADA':'TERMINADO'}</span>` : ''}
       ${dotHTML(c)}
-      <div><div class="n">${esc(c.n)}</div><div class="d">${vida(c)}${c.a?' · ⚠️ '+esc(c.a):''}${c.season&&c.until?`<br>hasta ${ddmm(c.until)}`:''}</div></div>
+      <div><div class="n">${esc(c.n)}</div><div class="d">${vida(c)}${c.a?' · ⚠️ '+esc(c.a):''}${c.season&&c.until?`<br>hasta ${ddmm(c.until)}`:''}</div></div>${badge(c)}
     </button>`; };
-  const seas = custom.filter(c=>!c.hidden && (info || seasonActive(c)));
-  $('#v-add').innerHTML = (info
-      ? `<button class="addseason" id="newSeason">🍂 ＋ Agregar bizcocho de temporada</button>`
-      : `<div class="addbar"><span>Agregando a: ${LOC_IC[addLoc]} ${LOCS[addLoc]}</span><button id="chgLoc">Cambiar</button></div>`)
-    + (seas.length ? `<div class="section-t">🍂 De temporada${info?' (toca para editar)':''}</div><div class="grid">${seas.map(card).join('')}</div>` : '')
-    + `<div class="section-t">${info?'Bizcochos de siempre (toca para ver y registrar)':'Bizcochos de siempre'}</div>`
-    + `<div class="grid">${BASE_CAKES.filter(c=>!c.off).map(card).join('')}</div>`
-    + (info && BASE_CAKES.some(c=>c.off) ? `<div class="section-t">Fuera esta temporada</div><div class="grid off">${BASE_CAKES.filter(c=>c.off).map(card).join('')}</div>` : '');
-  const ns=$('#newSeason'); if(ns) ns.onclick=()=>seasonForm();
-  const ch=$('#chgLoc'); if(ch) ch.onclick=()=>{ addLoc=null; renderAdd(); };
+  const tile = c => { const z = addSize==='all' ? '' : addSize, im = imgOf(c, z);
+    return `<button class="ptile ${z?'z-'+z:''}" data-cake="${c.id}" data-size="${z}">
+      <div class="im" style="background:${c.c}">${im ? `<img src="${im}" alt="" loading="lazy">` : esc(initials(c.n))}</div>
+      <div class="n">${esc(c.n)}</div>${c.season?'<span class="se">🍂</span>':''}${badge(c)}</button>`; };
+  const seas = custom.filter(c=>!c.hidden && matches(c)), base = BASE_CAKES.filter(matches);
+  const none = `<div class="empty">No encontré “${esc(addQ)}”.<br>Revisa cómo está escrito${addSize!=='all' && photos ? ' o quita el filtro de tamaño' : ''}.</div>`;
+  let html;
+  if (info){
+    const on = base.filter(c=>!c.off), off = base.filter(c=>c.off);
+    html = (seas.length ? `<div class="section-t">🍂 De temporada (toca para editar)</div><div class="grid">${seas.map(card).join('')}</div>` : '')
+      + (on.length ? `<div class="section-t">Bizcochos de siempre (toca para ver y registrar)</div><div class="grid">${on.map(card).join('')}</div>` : '')
+      + (off.length ? `<div class="section-t">Fuera esta temporada</div><div class="grid off">${off.map(card).join('')}</div>` : '') || none;
+  } else {
+    const list = sortCommon([...seas.filter(seasonActive), ...base.filter(c=>!c.off)]).filter(c=>!photos || addSize==='all' || c.s.includes(addSize));
+    if (addQ.trim()) list.sort((a,b)=>startsLike(b)-startsLike(a));
+    html = !list.length ? none : photos ? `<div class="pgrid">${list.map(tile).join('')}</div>`
+      : `<div class="section-t">Los más comunes primero</div><div class="grid">${list.map(card).join('')}</div>`;
+  }
+  $('#addList').innerHTML = html;
 }
 $('#v-add').addEventListener('click', e=>{
   const p=e.target.closest('[data-pick]'); if(p){ addLoc=p.dataset.pick; renderAdd(); window.scrollTo(0,0); return; }
+  const am=e.target.closest('[data-am]'); if(am){ addMode=am.dataset.am; localStorage.setItem('gd_addmode', addMode); renderAdd(); return; }
+  const zf=e.target.closest('[data-zf]'); if(zf){ addSize=zf.dataset.zf; drawAddList(); return; }
   const b=e.target.closest('[data-cake]'); if(!b) return;
   const c = cakeById(b.dataset.cake);
-  if (view==='cat' && c.season) seasonForm(c); else newForm(c.id);
+  if (view==='cat' && c.season) seasonForm(c); else newForm(c.id, b.dataset.size);
 });
 
-const segHTML = (attr, opts, cur, extra={}) => `<div class="seg">${opts.map(([k,t])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}">${t}${extra[k]||''}</button>`).join('')}</div>`;
+const segHTML = (attr, opts, cur, extra={}) => `<div class="seg">${opts.map(([k,t])=>`<button data-${attr}="${k}" class="${cur===k?'on':''} ${attr==='size'?'z-'+k:''}">${t}${extra[k]||''}</button>`).join('')}</div>`;
 const dateBox = (exp, attr, avail) => { const s=status(exp);
   if (avail){ const d=s.d; s.k = d<0?'r':'g'; s.t = d<0?'Ya terminó':d===0?'Hasta hoy':d===1?'Hasta mañana':`Faltan ${d} días`; } return `
   <div class="expbox">
@@ -824,9 +951,9 @@ function seasonForm(edit){
 }
 
 let lastSize = 'ind';
-function newForm(cakeId){
+function newForm(cakeId, size){
   const c = cakeById(cakeId);
-  const st = { loc: addLoc || 'vit', size: c.s.includes(lastSize) ? lastSize : c.s[0], rows:[{exp:today(), qty:1}] };
+  const st = { loc: addLoc || 'vit', size: size || (c.s.includes(lastSize) ? lastSize : c.s[0]), rows:[{exp:today(), qty:1}] };
   openSheet(`<div id="lf"></div>`);
   const box = $('#lf'), total = () => st.rows.reduce((t,r)=>t+r.qty,0);
   const draw = ()=>{
@@ -834,7 +961,7 @@ function newForm(cakeId){
       <h2>${esc(c.n)}</h2>
       <div class="tags">${c.season?`<span class="tag" style="background:#fff0db;color:#b35c00">🍂 Temporada${c.until?' · hasta '+ddmm(c.until):''}</span>`:''}<span class="tag">Vida: ${vida(c)}</span>
         <span class="tag ${c.a?'warn':''}">${c.a ? '⚠️ Alergia: '+esc(c.a) : 'Sin alérgenos'}</span></div>
-      ${c.img?`<img src="${c.img}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:16px;margin:6px 0">`:''}
+      ${imgOf(c,st.size)?`<img src="${imgOf(c,st.size)}" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:16px;margin:6px 0">`:''}
       ${view==='cat'?`<div class="desc">${esc(c.d||'')}</div>`:''}
       <div class="lbl">Ubicación</div>
       ${segHTML('loc', [['vit','🏪 Vitrina'],['ref','❄️ Refrigerador']], st.loc)}
@@ -863,6 +990,7 @@ function newForm(cakeId){
       lastSize = st.size;
       st.rows.forEach(r=>addLot({cake:cakeId, size:st.size, loc:st.loc, exp:r.exp, qty:r.qty}));
       logAct('add', `Agregó ${st.rows.map(r=>lotTxt({cake:cakeId,size:st.size,loc:st.loc,exp:r.exp}, r.qty)).join('; ')}`);
+      addQ = ''; if ($('#addQ')) $('#addQ').value = '';   // listo para buscar el siguiente
       save(); closeSheet(); render();
       toast(`✔ ${total()} × ${c.n} (${SIZE_SHORT[st.size]}) en ${LOCS[st.loc]}`);
     };
@@ -882,7 +1010,7 @@ function editLot(id){
     const s = status(l.exp); st.move = Math.min(Math.max(1,st.move), l.qty);
     box.innerHTML = `
       <h2>${esc(c.n)}</h2>
-      <div class="tags"><span class="tag">${SIZES[l.size]}</span><span class="tag">${LOC_IC[l.loc]} ${LOCS[l.loc]}</span>
+      <div class="tags">${sizePill(l.size)}<span class="tag">${LOC_IC[l.loc]} ${LOCS[l.loc]}</span>
         <span class="tag" style="color:${stColor(s.k)}">${ddmm(l.exp)} · ${s.t}</span></div>
       <div class="now">Hay <b>${l.qty}</b> ${l.qty===1?'bizcocho':'bizcochos'}</div>
 
@@ -954,14 +1082,14 @@ function summaryTable(list, ref){
   for (const loc of ['vit','ref']){
     const lr = rows.filter(r=>r.loc===loc); if(!lr.length) continue;
     const sub = lr.reduce((s,r)=>s+r.qty,0);
-    html += `<div class="card"><div class="loc-t"><span>${LOC_IC[loc]} ${LOCS[loc]}</span><span>${sub}</span></div><table>`;
+    html += `<div class="card"><div class="loc-t"><span>${LOC_IC[loc]} ${LOCS[loc]}</span><span>${sub}</span></div>`;
     for (const z of ['fam','med','ind']){
       const zr = lr.filter(r=>r.size===z); if(!zr.length) continue;
-      html += `<tr class="sz"><td colspan="2">${SIZES[z]}</td></tr>` + zr.map(r=>`<tr><td>${esc(cakeById(r.cake).n)}
-        <div class="dates">${datesOf(list,r).map(l=>{ const st=status(l.exp, ref); return `<span class="dch ${st.k}">${st.k==='r'?'⛔ ':st.k==='a'?'⚠️ ':''}${ddmm(l.exp)} ×${l.qty}</span>`; }).join('')}</div></td>
-        <td class="n">${r.qty}</td></tr>`).join('');
+      html += `<div class="szblk z-${z}"><div class="szh"><span>${SIZE_IC[z]} ${SIZES[z]}</span><b>${zr.reduce((s,r)=>s+r.qty,0)}</b></div>` + zr.map(r=>`<div class="szr">${dotHTML(cakeById(r.cake),'',z)}<div class="t">${esc(cakeById(r.cake).n)}
+        <div class="dates">${datesOf(list,r).map(l=>{ const st=status(l.exp, ref); return `<span class="dch ${st.k}">${st.k==='r'?'⛔ ':st.k==='a'?'⚠️ ':''}${ddmm(l.exp)} ×${l.qty}</span>`; }).join('')}</div></div>
+        <span class="n">${r.qty}</span></div>`).join('') + `</div>`;
     }
-    html += `</table></div>`;
+    html += `</div>`;
   }
   return html;
 }
@@ -1007,7 +1135,61 @@ function renderRep(){
   $('#close').onclick = saveSheet;
 }
 
-/* ================= PANEL DEL SUPERVISOR (solo ADMIN) ================= */
+/* ================= EQUIPO (solo administradores) ================= */
+const teamList = () => team.filter(u=>!u.replaced).sort((a,b)=>(b.active-a.active) || (a.role==='admin'?0:1)-(b.role==='admin'?0:1) || a.name.localeCompare(b.name));
+function teamHTML(){
+  const on = new Set(whoOnline().map(p=>p.name));
+  return teamList().map(u=>{ const last = logs.find(e=>e.by===u.name);
+    return `<button class="member ${u.role==='admin'?'adm':''} ${u.active?'':'no'}" data-member="${u.id}"><span class="av">${esc(u.name[0].toUpperCase())}</span>
+      <span class="i"><b>${esc(u.name)}</b><small>${u.role==='admin'?'Administrador':'Equipo'} · ${!u.active?'⛔ Desactivado':on.has(u.name)?'🟢 En línea':last?'Último: '+fmt(toStr(new Date(last.at)))+' '+hhmm(last.at):'Sin actividad reciente'}</small></span><span>✎</span></button>`; }).join('')
+    || '<div class="notice warn">Todavía no hay usuarios. Agrega a cada persona con su nombre y una contraseña.</div>';
+}
+function memberForm(u){
+  let role = u ? u.role : 'equipo';
+  const self = u && Cloud.user.uid===u.id;
+  openSheet(`<div id="tf"></div>`);
+  const draw = ()=>{
+    const nm = $('#tName') ? $('#tName').value : '', pw = $('#tPw') ? $('#tPw').value : '';
+    $('#tf').innerHTML = `<h2>${u ? esc(u.name) : 'Agregar persona'}</h2>
+      ${u ? '' : `<div class="desc">Con este nombre y contraseña va a entrar a la app.</div>
+        <div class="lbl">Nombre de usuario</div><input class="inp" id="tName" maxlength="20" autocapitalize="words" autocomplete="off" placeholder="Ej. Ana" value="${esc(nm)}">`}
+      ${self ? '<div class="notice ok">Este es tu usuario. Otro administrador puede cambiar tus permisos.</div>' : `
+        <div class="lbl">Permisos</div>
+        ${segHTML('role', [['equipo','Equipo'],['admin','Administrador']], role)}
+        <div class="hint" style="margin-top:6px">${role==='admin' ? 'Ve el Panel y puede agregar o desactivar usuarios.' : 'Cuenta, vende, mueve y guarda cierres. No ve el Panel.'}</div>
+        <div class="lbl">${u ? '¿Olvidó su contraseña?' : 'Contraseña'}</div>
+        <input class="inp" id="tPw" type="text" autocomplete="off" autocapitalize="off" placeholder="${u?'Contraseña nueva':'Contraseña'} (mínimo 6)" value="${esc(pw)}">
+        <div class="hint" style="margin-top:6px">Pásasela en persona. Luego la puede cambiar tocando su nombre arriba.</div>
+        <button class="btn ${u?'sec':''}" id="tSave">${u ? 'Poner contraseña nueva' : 'Crear usuario'}</button>
+        ${u ? `<button class="btn ${u.active?'danger':''}" id="tAct">${u.active ? '⛔ Desactivar usuario' : '✅ Volver a activar'}</button>` : ''}`}`;
+    if (self) return;
+    $('#tf').querySelectorAll('[data-role]').forEach(b=>b.onclick=async ()=>{
+      const want = b.dataset.role; if (want===role) return;
+      if (u){ if (!confirm(want==='admin' ? `¿Hacer administrador a ${u.name}?` : `¿Quitarle a ${u.name} los permisos de administrador?`)) return;
+        try{ await Cloud.updateUser(u.id, {role:want}); logAct('team', `Cambió los permisos de ${u.name} a ${want==='admin'?'administrador':'equipo'}`); toast('Permisos cambiados'); }catch(err){ return toast('No se pudo ('+(err.code||err.message)+')'); } }
+      role = want; draw(); });
+    $('#tSave').onclick = async ()=>{
+      const name = u ? u.name : $('#tName').value.trim(), pass = $('#tPw').value, sl = Cloud.slug(name);
+      if (!sl) return toast('Escribe el nombre');
+      if (['admin','refugio'].includes(sl)) return toast('Ese nombre está reservado, usa otro');
+      if (!u && team.some(x=>x.slug===sl && !x.replaced)) return toast('Ya existe un usuario con ese nombre');
+      if (pass.length<6) return toast('La contraseña debe tener al menos 6 caracteres');
+      $('#tSave').disabled = true;
+      try{ await Cloud.createUser(name, role, pass, myName());
+        logAct('team', u ? `Le puso contraseña nueva a ${name}` : `Creó el usuario ${name} (${role==='admin'?'administrador':'equipo'})`);
+        closeSheet(); toast(u ? `✅ ${name} ya puede entrar con la contraseña nueva` : `✅ Usuario ${name} creado`); }
+      catch(err){ console.error(err); toast('No se pudo ('+(err.code||err.message)+')'); if ($('#tSave')) $('#tSave').disabled = false; } };
+    const ac = $('#tAct'); if (ac) ac.onclick = async ()=>{
+      if (u.active && !confirm(`¿Desactivar a ${u.name}? Se le cierra la app y ya no podrá entrar.`)) return;
+      const next = !u.active;
+      try{ await Cloud.updateUser(u.id, {active:next}); logAct('team', `${next?'Volvió a activar':'Desactivó'} el usuario ${u.name}`); closeSheet(); toast(`${u.name} ${next?'activado':'desactivado'}`); }
+      catch(err){ toast('No se pudo ('+(err.code||err.message)+')'); } };
+  };
+  draw();
+}
+
+/* ================= PANEL DEL SUPERVISOR (solo administradores) ================= */
+let logWho = '';   // filtro de la bitácora por persona
 const hhmm = iso => new Date(iso).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
 function renderPanel(){
   if (!window.Cloud || !Cloud.isAdmin){ $('#v-pan').innerHTML = ''; return; }
@@ -1034,8 +1216,15 @@ function renderPanel(){
   const nm = k => { const [id,z]=k.split('|'); return `${cakeById(id).n} ${SIZE_SHORT[z]}`; };
   const hbars = (list, max, fmtV) => list.length ? list.map(([k,v])=>`<div class="hbar" title="${esc(nm(k))}: ${fmtV(v)}"><span class="t">${esc(nm(k))}</span><span class="tr"><i style="width:${Math.max(2,v/max*100)}%"></i></span><span class="v">${fmtV(v)}</span></div>`).join('') : '<div class="muted">Todavía no hay datos.</div>';
 
+  // lo que vence en los próximos 4 días
+  const soon = [0,1,2,3].map(n=>{ const d=addDays(today(),n), g=lots.filter(l=>l.exp===d).sort(byOrder);
+    return {t: n===0?'Hoy':n===1?'Mañana':fmt(d), n:sum(g), g}; });
+  const log30 = logs.filter(e=>e.at>=since30), people = [...new Set(log30.map(e=>e.by||'?'))].sort();
+  if (logWho && !people.includes(logWho)) logWho = '';
+
   $('#v-pan').innerHTML = `
-    <div class="section-t" style="margin-top:4px">Ahora mismo</div>
+    <button class="addseason" id="goCat" style="border-style:solid;background:#fff">🍰 Bizcochos y temporada</button>
+    <div class="section-t">Ahora mismo</div>
     <div class="tiles">
       <div class="tile"><b>${sum(lots)}</b><span>En inventario</span></div>
       <div class="tile"><b>${whoOnline().length}</b><span>Conectados</span></div>
@@ -1043,6 +1232,13 @@ function renderPanel(){
       <div class="tile"><b style="color:#a06000">${cnt.a}</b><span>⚠️ Por caducar</span></div>
     </div>
     <div class="notice ${hToday?'ok':'warn'}">${hToday ? `✅ Cierre de hoy guardado${hToday.by?' por '+esc(hToday.by):''} a las ${hhmm(hToday.at)}` : '⏳ El cierre de hoy todavía no se guarda'}</div>
+
+    <div class="section-t">Qué vence en los próximos días</div>
+    <div class="chart">${soon.map(x=>`<div class="duo"><b style="min-width:82px">${x.t}</b><span style="flex:1">${x.g.map(l=>`${esc(cakeById(l.cake).n)} ${SIZE_SHORT[l.size]} ×${l.qty} ${LOC_IC[l.loc]}`).join('<br>') || '<span class="muted">Nada</span>'}</span><b>${x.n||''}</b></div>`).join('')}</div>
+
+    <div class="section-t">👥 Usuarios del equipo</div>
+    ${teamHTML()}
+    <button class="btn sec" id="newMember" style="margin-bottom:6px">＋ Agregar persona</button>
 
     <div class="section-t">Sobrante al cierre · últimos ${last.length} cierres</div>
     <div class="chart" id="sobr">
@@ -1068,7 +1264,12 @@ function renderPanel(){
       ${hist.slice(0,14).map(h=>`<tr><td>${fmt(h.date)}${(h.edits||[]).length?' <span class="edtag">EDITADO</span>':''}</td><td>${esc(h.by||'—')}</td><td>${h.at?hhmm(h.at):'—'}</td><td class="n">${sum(h.lots)}</td></tr>`).join('')}</table>` : '<div class="muted">Sin cierres.</div>'}</div>
 
     <div class="section-t">Bitácora completa · últimos 30 días</div>
-    ${logList(logs.filter(e=>e.at>=since30))}`;
+    <div class="chips" style="margin-bottom:8px">${['',...people].map(n=>`<button data-who="${esc(n)}" class="${logWho===n?'on':''}">${esc(n||'Todos')}</button>`).join('')}</div>
+    ${logList(log30.filter(e=>!logWho || (e.by||'?')===logWho))}`;
+  $('#goCat').onclick = ()=>go('cat');
+  $('#newMember').onclick = ()=>memberForm();
+  document.querySelectorAll('[data-member]').forEach(b=>b.onclick=()=>memberForm(team.find(u=>u.id===b.dataset.member)));
+  document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ logWho=b.dataset.who; const y=scrollY; renderPanel(); scrollTo(0,y); });
 
   // tooltip de la gráfica de barras
   const ch = $('#sobr'), tip = $('#tip');
@@ -1165,7 +1366,7 @@ function editHist(id){
       <div class="desc">${fmtLong(h.date)} · Cambia cantidades o fechas. Con cantidad 0 se quita.</div>
       ${list.map(l=>{ const c=cakeById(l.cake), i=work.indexOf(l); return `
         <div class="elot ${l.qty?'':'gone'}" data-i="${i}">
-          <div class="t"><span>${esc(c.n)} <span class="pill" style="margin-left:2px">${SIZE_SHORT[l.size]}</span><span class="pill loc ${l.loc}">${LOC_IC[l.loc]}</span></span>
+          <div class="t"><span>${esc(c.n)} ${sizePill(l.size)}<span class="pill loc ${l.loc}">${LOC_IC[l.loc]}</span></span>
             <div class="qty"><button data-q="-1">−</button><b>${l.qty}</b><button data-q="1">+</button></div></div>
           <div style="margin-top:8px">${dateBox(l.exp,'e')}</div>
         </div>`; }).join('')}
@@ -1252,8 +1453,12 @@ async function exportXLSX(rows, name){
       return;
     }
     const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', file=new File([bytes], name, {type});
-    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:name}); return; }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; a.click(); toast('Excel descargado');
+    /* Chrome no permite "compartir" archivos de Excel, por eso se descarga. En iPhone sí se comparte. */
+    if (isIOS() && navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:name}); return; }catch(err){ if (isCancel(err)) return; }
+    }
+    const a=document.createElement('a'), url=URL.createObjectURL(file); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000); toast('✅ Excel guardado en Descargas');
   }catch(err){ if(!isCancel(err)) toast('No se pudo exportar: '+(err.message||err)); }
 }
 async function shareText(text){
@@ -1281,18 +1486,22 @@ $('#loginForm').onsubmit = async e=>{
   if (!name) return $('#lgName').focus();
   if (!window.Cloud){ $('#lgErr').textContent = 'Sin conexión. Revisa el internet e intenta de nuevo.'; return; }
   $('#lgBtn').disabled = true; $('#lgErr').textContent = '';
-  try{ localStorage.setItem('gd_name', name); await Cloud.login(name, pw); $('#lgPass').value=''; logAct('login', name==='ADMIN' ? 'Entró como ADMIN' : 'Entró a la app'); }
-  catch(err){ $('#lgErr').textContent = /invalid|wrong|credential|password/i.test(err.code||'') ? 'Contraseña incorrecta' : /network/i.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo entrar ('+(err.code||err.message)+')'; }
+  try{ localStorage.setItem('gd_name', name); justIn = true; await Cloud.login(name, pw); $('#lgPass').value=''; }
+  catch(err){ justIn = false; $('#lgErr').textContent = err.code==='app/no-user' ? 'No existe ese usuario. Revisa cómo está escrito o pídelo al administrador.' : /too-many/.test(err.code||'') ? 'Demasiados intentos. Espera unos minutos.' : /invalid|wrong|credential|password/i.test(err.code||'') ? 'Contraseña incorrecta' : /network|unavailable/i.test(err.code||'') ? 'Sin conexión a internet' : 'No se pudo entrar ('+(err.code||err.message)+')'; }
   finally{ $('#lgBtn').disabled = false; }
 };
 window.addEventListener('cloud-auth', e=>{
   const u = e.detail;
   document.body.classList.toggle('admin', !!(u && Cloud.isAdmin));
-  if (u){ loginBox.classList.add('hide'); if (!myName()){ loginBox.classList.remove('hide'); return; }
-    if (Cloud.isAdmin) localStorage.setItem('gd_name','ADMIN');
-    else if (myName()==='ADMIN') localStorage.setItem('gd_name','');
+  if (u){
+    if (Cloud.profile.name) localStorage.setItem('gd_name', Cloud.profile.name);
+    else if (!myName()) return Cloud.logout();
+    loginBox.classList.add('hide'); $('#lgErr').textContent = '';
+    if (justIn){ justIn = false; logAct('login', Cloud.isAdmin ? 'Entró como administrador' : 'Entró a la app'); }
+    if (view==='pan' && !Cloud.isAdmin) go('inv');
     startSync(); startPresence(); }
-  else { loginBox.classList.remove('hide'); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
+  else { loginBox.classList.remove('hide'); closeSheet(); if (Cloud.message) $('#lgErr').textContent = Cloud.message;
+    clearInterval(presTimer); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; team=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
   updateMe();
 });
 addEventListener('online', updateMe); addEventListener('offline', updateMe);
@@ -1300,18 +1509,25 @@ addEventListener('online', updateMe); addEventListener('offline', updateMe);
 setTimeout(()=>{ if(!window.Cloud) $('#lgErr').textContent = 'No se pudo conectar. Revisa el internet y vuelve a abrir la app.'; }, 8000);
 
 $('#meBtn').onclick = ()=>{
+  if (!window.Cloud || !Cloud.user) return;
   const ms = Object.values(sync), off = !navigator.onLine || ms.some(m=>m.fromCache);
   openSheet(`
     <h2>${esc(myName()||'Tu cuenta')}</h2>
     <div class="notice ${off?'warn':'ok'}">${off ? '📴 Sin conexión. Lo que hagas se guarda en este teléfono y se sube solo cuando vuelva el internet.' : '✅ Conectado. Todos ven lo mismo al momento.'}</div>
     ${window.Cloud && Cloud.emu ? '<div class="notice warn">Modo de PRUEBA (datos de práctica)</div>' : ''}
-    <div class="lbl">Tu nombre (aparece en lo que registras)</div>
-    <input class="inp" id="meNew" value="${esc(myName())}" maxlength="20">
-    <button class="btn sec" id="meSave">Guardar nombre</button>
+    ${Cloud.profile && !Cloud.profile.old ? `<div class="lbl">Cambiar mi contraseña</div>
+    <input class="inp" id="pwOld" type="password" placeholder="Contraseña actual" autocomplete="current-password">
+    <input class="inp" id="pwNew" type="password" placeholder="Contraseña nueva (mínimo 6)" autocomplete="new-password" style="margin-top:8px">
+    <button class="btn sec" id="pwSave">Cambiar contraseña</button>` : ''}
     ${installHTML()}
     <button class="btn danger" id="meOut">Salir de la cuenta</button>`);
-  $('#meSave').onclick = ()=>{ const v=$('#meNew').value.trim(); if(!v) return;
-    if ((v==='ADMIN') !== Cloud.isAdmin) return toast(Cloud.isAdmin ? 'La cuenta ADMIN no cambia de nombre' : 'Para entrar como ADMIN sal de la cuenta y entra con su contraseña'); localStorage.setItem('gd_name', v); updateMe(); closeSheet(); toast('Nombre guardado'); };
+  const ps = $('#pwSave'); if (ps) ps.onclick = async ()=>{
+    const a=$('#pwOld').value, b=$('#pwNew').value;
+    if (b.length<6) return toast('La nueva debe tener al menos 6 caracteres');
+    ps.disabled = true;
+    try{ await Cloud.changePassword(a,b); closeSheet(); toast('✅ Contraseña cambiada'); }
+    catch(err){ toast(/invalid|wrong|credential/i.test(err.code||'') ? 'La contraseña actual no es correcta' : 'No se pudo cambiar ('+(err.code||err.message)+')'); }
+    ps.disabled = false; };
   $('#meOut').onclick = async ()=>{ if(confirm('¿Salir de la cuenta en este teléfono?')){ closeSheet(); logAct('logout','Salió de la app'); await leavePresence(); Cloud.logout(); } };
   bindInstall();
 };
