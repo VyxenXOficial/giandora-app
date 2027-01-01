@@ -19,7 +19,10 @@
     --red:#d64541; --red-bg:#fdecea; --amber:#e08a00; --amber-bg:#fff4e0;
     --green:#2e9d5b; --green-bg:#e7f6ed; --radius:16px;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* iPhone ignora user-scalable=no: esto evita que la pantalla se acerque con dos toques seguidos */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  input,select,textarea{font-size:16px}   /* con letra menor a 16px el iPhone se acerca al tocar el campo */
   html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -100,7 +103,7 @@
   /* hoja inferior */
   .scrim{position:fixed;inset:0;background:rgba(30,15,10,.45);z-index:20;display:none}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--cream);
-    border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;transform:translateY(100%);
+    border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;overflow:auto;transform:translateY(100%);
     transition:transform .22s ease;padding:8px 18px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
   .sheet.on{transform:none}.scrim.on{display:block}
   .grab{width:44px;height:5px;border-radius:9px;background:#d9cbc0;margin:4px auto 12px}
@@ -169,6 +172,10 @@
   .pickloc .em{font-size:54px;line-height:1}
   .pickloc b{display:block;font-size:26px}
   .pickloc span{color:var(--muted);font-size:14px}
+  .pickloc.sz{gap:10px} .pickloc.sz button{padding:24px 16px;border-color:var(--z);background:var(--zb)} .pickloc.sz b{color:var(--z)} .pickloc.sz button:active{background:#fff}
+  .szf.tres{grid-template-columns:repeat(3,1fr)}
+  .szfix{display:flex;align-items:center;gap:10px;background:var(--z);color:#fff;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px} .szfix small{margin-left:auto;font-weight:600;font-size:12px;opacity:.9;text-align:right}
+  .btn:disabled{opacity:.45}
   .addbar{display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:#fff;
     border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
   .addbar button{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700}
@@ -354,20 +361,6 @@
   .ask .row2 .btn{padding:11px;font-size:14px;margin-top:8px}
   .linkbox{background:#fff;border:2px dashed var(--brand-2);border-radius:12px;padding:12px;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all}
 
-  /* recepción */
-  .big3{display:grid;gap:10px} .big3 .btn{margin:0}
-  .recp{position:sticky;top:var(--hh,90px);z-index:4;background:var(--cream);margin:-14px -14px 0;padding:12px 14px 8px}
-  .bar{height:12px;border-radius:99px;background:#efe4da;overflow:hidden;margin-top:6px} .bar i{display:block;height:100%;background:var(--green);transition:width .2s}
-  .rr{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--line)} .szh + .rr{border-top:0}
-  .rr .dot{width:46px;height:46px;flex:0 0 46px} .rr .t{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.2} .rr .t small{display:block;font-weight:700;color:var(--muted);margin-top:3px}
-  .rr.ok{background:var(--green-bg)} .rr.ok .t small{color:var(--green)} .rr.mas{background:var(--amber-bg)} .rr.mas .t small{color:#a06000}
-  .rr .qty button{width:36px} .rr .qty b{min-width:24px}
-  .rr .chk{width:42px;height:42px;border-radius:12px;border:2px solid var(--green);color:var(--green);font-size:20px;font-weight:800;flex:0 0 42px} .rr.ok .chk{background:var(--green);color:#fff}
-  .ocr{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px} .ocr.duda{border-color:#f59f00;background:var(--amber-bg)}
-  .ocr small{display:block;color:var(--muted);font-size:12px;margin-top:4px;word-break:break-word}
-  .ocr .l{display:flex;align-items:center;gap:8px} .ocr .l .t{flex:1;min-width:0;font-weight:700}
-  .ocr .x0{color:var(--red);font-weight:800;padding:8px}
-  .dif div{padding:4px 0;font-weight:600}
   @media (min-width:1000px){ body.wide main{max-width:1120px} body.wide .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start} }
 
   /* equipo */
@@ -426,7 +419,6 @@
 
   <section class="view" id="v-add"></section>
   <section class="view" id="v-rep"></section>
-  <section class="view" id="v-rec"></section>
   <section class="view" id="v-his"></section>
   <section class="view" id="v-pan"></section>
 </main>
@@ -453,7 +445,6 @@
 <script src="firebase-config.js"></script>
 <script src="excel-map.js"></script>
 <script src="fotos.js"></script>
-<script src="ticket.js"></script>
 <script src="avatares.js"></script>
 <script type="module" src="cloud.js"></script>
 <script>
@@ -534,15 +525,15 @@ const stColor = k => `var(--${k==='r'?'red':k==='a'?'amber':'green'})`;
 /* ================= DATOS ================= */
 /* Todo se guarda en la nube (Firebase) y se comparte entre todos los teléfonos.
    La app trabaja con estos arreglos; push() manda a la nube solo lo que cambió. */
-let lots = [], hist = [], recep = [];
+let lots = [], hist = [];
 const save = () => { push('lots'); push('hist'); };
 const myName = () => localStorage.getItem('gd_name') || '';
 
 /* JSON con llaves ordenadas, para comparar sin importar el orden */
 const stable = o => JSON.stringify(o, (k,v)=> v && typeof v==='object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}) : v);
-const DATA = { lots:()=>lots, hist:()=>hist, custom:()=>custom, recep:()=>recep };
-const remote = { lots:new Map(), hist:new Map(), custom:new Map(), recep:new Map() };   // lo último que se sabe de la nube
-const sync = { lots:{}, hist:{}, custom:{}, recep:{} };                            // estado de cada colección
+const DATA = { lots:()=>lots, hist:()=>hist, custom:()=>custom };
+const remote = { lots:new Map(), hist:new Map(), custom:new Map() };   // lo último que se sabe de la nube
+const sync = { lots:{}, hist:{}, custom:{} };                            // estado de cada colección
 function push(name){
   if (!window.Cloud || !Cloud.user) return;
   const ops = [], seen = new Set(), rm = remote[name];
@@ -565,7 +556,6 @@ function applyRemote(name, docs, meta){
   if (name==='lots'){ lots = reconcile(lots, docs); lots.forEach(l=>{ l.loc ||= 'vit'; }); }
   if (name==='hist'){ hist = reconcile(hist, docs).sort((a,b)=>b.date.localeCompare(a.date) || (b.at||'').localeCompare(a.at||'')); }
   if (name==='custom'){ custom = reconcile(custom, docs).sort((a,b)=>a.n.localeCompare(b.n)); }
-  if (name==='recep') recep = reconcile(recep, docs).sort((a,b)=>b.at.localeCompare(a.at));
   else if (!meta.fromCache) firstServerSync(name);
   updateMe(); render();
 }
@@ -589,7 +579,7 @@ function firstServerSync(name){
 }
 function startSync(){
   firstServerSync.done = false; gotServer.clear();
-  for (const n of ['lots','hist','custom','recep'])
+  for (const n of ['lots','hist','custom'])
     Cloud.listen(n, (docs, meta)=>applyRemote(n, docs, meta), err=>{ console.error(err);
       if (err.code==='permission-denied' && Cloud.profile && Cloud.profile.old) return Cloud.kick('Ahora cada quien tiene su propio usuario. Pídele el tuyo al administrador.');
       if (Cloud.user) toast('⚠️ Sin permiso para leer los datos ('+err.code+')'); });
@@ -703,14 +693,29 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
 
+/* ---- toques en iPhone ----
+   Al cambiar de pantalla, el segundo toque de un "doble toque" caía en lo que aparecía debajo
+   (otro botón, el buscador…). Se ignora durante un instante. */
+let quieto = 0;
+const pausaToques = () => { quieto = performance.now() + 400; };   // se compara con e.timeStamp (cuándo tocaron), por si el teléfono va lento
+addEventListener('click', e=>{ if (e.isTrusted && e.detail && e.timeStamp < quieto){ e.preventDefault(); e.stopPropagation(); } }, true);
+addEventListener('mousedown', e=>{ if (e.isTrusted && e.timeStamp < quieto) e.preventDefault(); }, true);   // que tampoco abra el teclado ni el calendario
+/* y fuera de los botones (huecos, textos) dos toques seguidos o dos dedos tampoco acercan la pantalla */
+{ let ult = 0, ux = 0, uy = 0;
+  document.addEventListener('touchend', e=>{ const t = e.timeStamp, d = e.changedTouches[0], doble = t - ult < 350 && Math.hypot(d.clientX-ux, d.clientY-uy) < 40; ult = t; ux = d.clientX; uy = d.clientY;
+    if (t < quieto){ if (e.cancelable) e.preventDefault(); return; }
+    if (doble && e.cancelable && !e.target.closest('button,a,input,select,textarea,label,[onclick]')) e.preventDefault(); }, {passive:false});
+  ['gesturestart','dblclick'].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault(), {passive:false})); }
+
 const sheet = $('#sheet');
 function openSheet(html){
+  pausaToques();
   sheet.innerHTML = `<div class="shead"><div class="grab"></div><button class="x" id="sheetX" aria-label="Cerrar">✕</button></div>` + html;
   sheet.scrollTop = 0; sheet.style.transform=''; $('#scrim').classList.add('on');
   $('#sheetX').onclick = closeSheet;
   cancelAnimationFrame(openSheet._r); openSheet._r = requestAnimationFrame(()=>sheet.classList.add('on'));
 }
-function closeSheet(){ cancelAnimationFrame(openSheet._r); sheet.classList.remove('on'); sheet.style.transform=''; $('#scrim').classList.remove('on'); }
+function closeSheet(){ if (sheet.classList.contains('on')) pausaToques(); cancelAnimationFrame(openSheet._r); sheet.classList.remove('on'); sheet.style.transform=''; $('#scrim').classList.remove('on'); }
 $('#scrim').onclick = closeSheet;
 /* deslizar hacia abajo para cerrar (desde la barrita o cuando la hoja está arriba del todo) */
 (()=>{ let y0=null, dy=0;
@@ -722,10 +727,11 @@ $('#scrim').onclick = closeSheet;
 
 let view='inv', filter=null, invLoc='all', invSize='all', addLoc=null;
 function go(v){
-  if (v==='add' && view!=='add') addLoc = null;   // al tocar + siempre pregunta Vitrina o Refrigerador
+  if (v!==view || v==='add') pausaToques();
+  if (v==='add'){ addLoc = null; addSize = ''; }   // al tocar + siempre pregunta Vitrina o Refrigerador y luego el tamaño
   document.body.classList.toggle('wide', v==='rep');
   view = v; addQ = ''; $('#v-add').dataset.k = '';
-  const tab = v==='rec' ? 'add' : v==='cat' && document.body.classList.contains('admin') ? 'pan' : v;   // ADMIN abre Bizcochos desde el Panel
+  const tab = v==='cat' && document.body.classList.contains('admin') ? 'pan' : v;   // ADMIN abre Bizcochos desde el Panel
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   const sec = v==='cat' ? 'add' : v;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+sec));
@@ -749,7 +755,6 @@ function render(){
   if (view==='inv') renderInv();
   if (view==='add' || view==='cat') renderAdd();
   if (view==='rep') renderRep();
-  if (view==='rec') renderRec();
   if (view==='his') renderHist();
   if (view==='pan') renderPanel();
 }
@@ -801,7 +806,7 @@ $('#lots').addEventListener('click', e=>{
   if (t.dataset.edit) return editLot(t.dataset.edit);
   const id = t.dataset.dec || t.dataset.inc, l = lots.find(x=>x.id===id);
   if (t.dataset.inc){ l.qty++; logAct('inc', `Sumó 1: ${lotTxt(l,1)}`); }
-  else { l.qty--; logAct('sell', `Vendió 1: ${lotTxt(l,1)}`); toast(`Se vendió 1 ${cakeById(l.cake).n}`); if (l.qty<=0){ lots = lots.filter(x=>x.id!==id); toast(`${cakeById(l.cake).n} agotado`); } }
+  else { l.qty--; logAct('sell', `Vendió 1: ${lotTxt(l,1)}`); toast(`Se vendió 1 ${cakeById(l.cake).n}`); if (l.qty<=0){ pausaToques(); /* la fila de abajo sube: que no se venda por error */ lots = lots.filter(x=>x.id!==id); toast(`${cakeById(l.cake).n} agotado`); } }
   save(); renderInv();
 });
 
@@ -876,7 +881,7 @@ function saveSheet(){
 }
 
 /* ================= AGREGAR ================= */
-let addMode = localStorage.getItem('gd_addmode') || 'fotos', addSize = 'all', addQ = '';
+let addMode = localStorage.getItem('gd_addmode') || 'fotos', addSize = '', addQ = '';
 const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 /* otras palabras con las que la gente los busca */
 const ALIAS = {'3leches-lotus':'tres leches', 'happy-birthday':'cumpleanos hbd', 'platano-nutella':'nutella', 'petti-navideno':'nutella petit',
@@ -892,6 +897,7 @@ function sortCommon(list){
   hist.filter(h=>h.date<today()).slice(0,30).forEach(h=>new Set(h.lots.map(l=>l.cake)).forEach(id=>p[id]=(p[id]||0)+1));
   return [...list].sort((a,b)=>(p[b.id]||0)-(p[a.id]||0) || rank(a.id)-rank(b.id) || a.n.localeCompare(b.n));
 }
+const cambiaLugar = ()=>{ addLoc = null; addSize = ''; pausaToques(); renderAdd(); window.scrollTo(0,0); };
 function renderAdd(){
   syncAct();
   const info = view==='cat', box = $('#v-add');
@@ -902,9 +908,17 @@ function renderAdd(){
       <div class="pickloc">
         <button data-pick="vit"><span class="em">🏪</span><div><b>Vitrina</b><span>Bizcochos en exhibición</span></div></button>
         <button data-pick="ref"><span class="em">❄️</span><div><b>Refrigerador</b><span>Bizcochos guardados en el refri</span></div></button>
-      </div>
-      <div class="section-t">¿Llegó pedido?</div>
-      <div class="pickloc"><button data-pick="rec"><span class="em">🚚</span><div><b>Recibir pedido</b><span>${openRec() ? '⏳ Hay una revisión sin terminar' : 'Revisar lo que llegó con el ticket'}</span></div></button></div>`;
+      </div>`;
+    return;
+  }
+  /* el tamaño se elige antes de ver los bizcochos (en Fotos y en Lista), para no guardar uno equivocado */
+  if (!info && !addSize){
+    box.dataset.k = '';
+    box.innerHTML = `
+      <button class="locbtn" id="chgLoc" style="width:100%;padding:10px">${LOC_IC[addLoc]} ${LOCS[addLoc]}<small>toca para cambiar</small></button>
+      <div class="section-t">¿Qué tamaño vas a contar?</div>
+      <div class="pickloc sz">${['ind','med','fam'].map(z=>`<button data-zf="${z}" class="z-${z}"><span class="em">${SIZE_IC[z]}</span><div><b>${SIZES[z]}</b></div></button>`).join('')}</div>`;
+    $('#chgLoc').onclick = cambiaLugar;
     return;
   }
   /* lo de arriba solo se rehace si cambia de modo, así no se cierra el teclado mientras escriben */
@@ -915,7 +929,7 @@ function renderAdd(){
         ${info ? '' : `<div class="addrow1"><button class="locbtn" id="chgLoc">${LOC_IC[addLoc]} ${LOCS[addLoc]}<small>toca para cambiar</small></button>
           <div class="tabs2"><button data-am="fotos" class="${addMode==='fotos'?'on':''}">🖼️ Fotos</button><button data-am="lista" class="${addMode==='lista'?'on':''}">📋 Lista</button></div></div>`}
         <div class="search"><span class="lens">🔍</span><input id="addQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar bizcocho…" value="${esc(addQ)}" aria-label="Buscar bizcocho"><button id="addQx" aria-label="Borrar búsqueda">✕</button></div>
-        ${!info && addMode==='fotos' ? `<div class="szf" id="addSize"></div>` : ''}
+        ${info ? '' : `<div class="szf tres" id="addSize"></div>`}
       </div>
       ${info ? `<button class="addseason" id="newSeason">🍂 ＋ Agregar bizcocho de temporada</button>` : ''}
       <div id="addList"></div>`;
@@ -924,28 +938,29 @@ function renderAdd(){
     q.onkeydown = e=>{ if (e.key==='Enter'){ q.blur(); const all=$('#addList').querySelectorAll('[data-cake]'); if (addQ.trim() && all.length===1) all[0].click(); } };
     $('#addQx').onclick = ()=>{ addQ = q.value = ''; drawAddList(); q.focus(); };
     const ns=$('#newSeason'); if(ns) ns.onclick=()=>seasonForm();
-    const ch=$('#chgLoc'); if(ch) ch.onclick=()=>{ addLoc=null; renderAdd(); };
+    const ch=$('#chgLoc'); if(ch) ch.onclick=cambiaLugar;
   }
   drawAddList();
 }
 function drawAddList(){
   const info = view==='cat', photos = !info && addMode==='fotos';
   $('#addQx').style.display = addQ ? '' : 'none';
-  if (photos) $('#addSize').innerHTML = sizeFilter(addSize);
-  const counted = c => info ? 0 : lots.filter(l=>l.loc===addLoc && l.cake===c.id && (!photos || addSize==='all' || l.size===addSize)).reduce((s,l)=>s+l.qty,0);
+  const zsel = info ? '' : addSize;
+  if (!info) $('#addSize').innerHTML = ['ind','med','fam'].map(z=>`<button data-zf="${z}" class="z-${z} ${z===zsel?'on':''}" aria-pressed="${z===zsel}">${SIZE_IC[z]} ${SIZES[z]}</button>`).join('');
+  const counted = c => info ? 0 : lots.filter(l=>l.loc===addLoc && l.cake===c.id && (!zsel || l.size===zsel)).reduce((s,l)=>s+l.qty,0);
   const badge = c => { const n=counted(c); return n ? `<span class="cnt" title="Ya contados aquí">✓ ${n}</span>` : ''; };
   const card = c => { const act = !c.season || seasonActive(c);
-    return `<button class="cake ${c.season?'season':''} ${act?'':'ended'}" data-cake="${c.id}">
+    return `<button class="cake ${c.season?'season':''} ${act?'':'ended'}" data-cake="${c.id}" data-size="${zsel}">
       ${c.season ? `<span class="ribbon">${act?'🍂 TEMPORADA':'TERMINADO'}</span>` : ''}
-      ${dotHTML(c)}
+      ${dotHTML(c,'',zsel)}
       <div><div class="n">${esc(c.n)}</div><div class="d">${vida(c)}${c.a?' · ⚠️ '+esc(c.a):''}${c.season&&c.until?`<br>hasta ${ddmm(c.until)}`:''}</div></div>${badge(c)}
     </button>`; };
-  const tile = c => { const z = addSize==='all' ? '' : addSize, im = imgOf(c, z);
+  const tile = c => { const z = zsel, im = imgOf(c, z);
     return `<button class="ptile ${z?'z-'+z:''}" data-cake="${c.id}" data-size="${z}">
       <div class="im" style="background:${c.c}">${im ? `<img src="${im}" alt="" loading="lazy">` : esc(initials(c.n))}</div>
       <div class="n">${esc(c.n)}</div>${c.season?'<span class="se">🍂</span>':''}${badge(c)}</button>`; };
   const seas = custom.filter(c=>!c.hidden && matches(c)), base = BASE_CAKES.filter(matches);
-  const none = `<div class="empty">No encontré “${esc(addQ)}”.<br>Revisa cómo está escrito${addSize!=='all' && photos ? ' o quita el filtro de tamaño' : ''}.</div>`;
+  const none = `<div class="empty">No encontré “${esc(addQ)}”${zsel ? ` en ${SIZES[zsel]}` : ''}.<br>Revisa cómo está escrito${zsel ? ' o cambia el tamaño arriba' : ''}.</div>`;
   let html;
   if (info){
     const on = base.filter(c=>!c.off), off = base.filter(c=>c.off);
@@ -953,7 +968,7 @@ function drawAddList(){
       + (on.length ? `<div class="section-t">Bizcochos de siempre (toca para ver y registrar)</div><div class="grid">${on.map(card).join('')}</div>` : '')
       + (off.length ? `<div class="section-t">Fuera esta temporada</div><div class="grid off">${off.map(card).join('')}</div>` : '') || none;
   } else {
-    const list = sortCommon([...seas.filter(seasonActive), ...base.filter(c=>!c.off)]).filter(c=>!photos || addSize==='all' || c.s.includes(addSize));
+    const list = sortCommon([...seas.filter(seasonActive), ...base.filter(c=>!c.off)]).filter(c=>!zsel || c.s.includes(zsel));
     if (addQ.trim()) list.sort((a,b)=>startsLike(b)-startsLike(a));
     html = !list.length ? none : photos ? `<div class="pgrid">${list.map(tile).join('')}</div>`
       : `<div class="section-t">Los más comunes primero</div><div class="grid">${list.map(card).join('')}</div>`;
@@ -961,9 +976,9 @@ function drawAddList(){
   $('#addList').innerHTML = html;
 }
 $('#v-add').addEventListener('click', e=>{
-  const p=e.target.closest('[data-pick]'); if(p){ if (p.dataset.pick==='rec') return go('rec'); addLoc=p.dataset.pick; renderAdd(); window.scrollTo(0,0); return; }
+  const p=e.target.closest('[data-pick]'); if(p){ addLoc=p.dataset.pick; pausaToques(); renderAdd(); window.scrollTo(0,0); return; }
   const am=e.target.closest('[data-am]'); if(am){ addMode=am.dataset.am; localStorage.setItem('gd_addmode', addMode); renderAdd(); return; }
-  const zf=e.target.closest('[data-zf]'); if(zf){ addSize=zf.dataset.zf; drawAddList(); return; }
+  const zf=e.target.closest('[data-zf]'); if(zf){ const paso = !addSize; addSize=zf.dataset.zf; if (paso){ pausaToques(); renderAdd(); window.scrollTo(0,0); } else drawAddList(); return; }
   const b=e.target.closest('[data-cake]'); if(!b) return;
   const c = cakeById(b.dataset.cake);
   if (view==='cat' && c.season) seasonForm(c); else newForm(c.id, b.dataset.size);
@@ -1060,10 +1075,10 @@ function seasonForm(edit){
   draw();
 }
 
-let lastSize = 'ind';
+/* con tamaño: ya se eligió afuera y aquí solo se muestra. Sin tamaño (desde Bizcochos): hay que elegirlo para poder guardar */
 function newForm(cakeId, size){
-  const c = cakeById(cakeId);
-  const st = { loc: addLoc || 'vit', size: size || (c.s.includes(lastSize) ? lastSize : c.s[0]), rows:[{exp:today(), qty:1}] };
+  const c = cakeById(cakeId), pedido = z => (c.p||[]).includes(z);
+  const st = { loc: view==='cat' ? '' : addLoc || 'vit', size: size || (c.s.length===1 ? c.s[0] : ''), rows:[{exp:today(), qty:1}] };
   openSheet(`<div id="lf"></div>`);
   const box = $('#lf'), total = () => st.rows.reduce((t,r)=>t+r.qty,0);
   const draw = ()=>{
@@ -1076,7 +1091,7 @@ function newForm(cakeId, size){
       <div class="lbl">Ubicación</div>
       ${segHTML('loc', [['vit','🏪 Vitrina'],['ref','❄️ Refrigerador']], st.loc)}
       <div class="lbl">Tamaño</div>
-      ${segHTML('size', c.s.map(z=>[z,SIZES[z]]), st.size, Object.fromEntries((c.p||[]).map(z=>[z,'<br><small style="font-weight:500;font-size:11px">sobre pedido</small>'])))}
+      ${size ? `<div class="szfix z-${size}"><span>${SIZE_IC[size]} ${SIZES[size]}</span><small>${pedido(size)?'sobre pedido':'para cambiarlo, cierra<br>y elígelo arriba'}</small></div>` : segHTML('size', c.s.map(z=>[z,SIZES[z]]), st.size, Object.fromEntries((c.p||[]).map(z=>[z,'<br><small style="font-weight:500;font-size:11px">sobre pedido</small>'])))}
       <div class="lbl">Caducidad y cantidad ${st.rows.length>1?'('+st.rows.length+' fechas)':''}</div>
       ${st.rows.map((r,i)=>`
       <div class="rowcard" data-i="${i}">
@@ -1086,7 +1101,7 @@ function newForm(cakeId, size){
           <div class="qty"><button data-q="-1">−</button><b>${r.qty}</b><button data-q="1">+</button></div></div>
       </div>`).join('')}
       <button class="btn sec addrow" id="addRow">＋ Otra fecha de ${esc(c.n)}</button>
-      <button class="btn" id="saveLot">Agregar ${total()} a ${LOCS[st.loc]}</button>`;
+      <button class="btn" id="saveLot" ${st.size&&st.loc?'':'disabled'}>${st.size&&st.loc ? `Agregar ${total()} ${(SIZES[st.size]+(total()===1?'':st.size==='med'?'s':'es')).toLowerCase()} a ${LOCS[st.loc]}` : !st.loc && !st.size ? 'Elige ubicación y tamaño' : !st.loc ? 'Elige la ubicación' : 'Elige el tamaño'}</button>`;
     box.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{st.loc=b.dataset.loc;draw();});
     box.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{st.size=b.dataset.size;draw();});
     box.querySelectorAll('.rowcard').forEach(card=>{ const r = st.rows[card.dataset.i];
@@ -1095,9 +1110,9 @@ function newForm(cakeId, size){
       card.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ r.exp=e.target.value; draw(); } };
     });
     box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{st.rows.splice(+b.dataset.rm,1);draw();});
-    $('#addRow').onclick=()=>{ st.rows.push({exp:today(),qty:1}); draw(); sheet.scrollTop=sheet.scrollHeight; };
+    $('#addRow').onclick=()=>{ pausaToques(); st.rows.push({exp:today(),qty:1}); draw(); sheet.scrollTop=sheet.scrollHeight; };
     $('#saveLot').onclick = ()=>{
-      lastSize = st.size;
+      if (!st.size || !st.loc) return;
       st.rows.forEach(r=>addLot({cake:cakeId, size:st.size, loc:st.loc, exp:r.exp, qty:r.qty}));
       logAct('add', `Agregó ${st.rows.map(r=>lotTxt({cake:cakeId,size:st.size,loc:st.loc,exp:r.exp}, r.qty)).join('; ')}`);
       addQ = ''; if ($('#addQ')) $('#addQ').value = '';   // listo para buscar el siguiente
@@ -1158,7 +1173,7 @@ function editLot(id){
       if (l.qty<=0) lots = lots.filter(x=>x!==l);
       closeSheet(); done(`${n} ${c.n} movido${n>1?'s':''} a ${LOCS[other]}`);
     };
-    const of=$('#openFix'); if(of) of.onclick=()=>{ st.fix=true; draw(); sheet.scrollTop=sheet.scrollHeight; };
+    const of=$('#openFix'); if(of) of.onclick=()=>{ pausaToques(); st.fix=true; draw(); sheet.scrollTop=sheet.scrollHeight; };
     if (st.fix){
       box.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{st.size=b.dataset.size;draw();});
       box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{st.exp=addDays(st.exp,+b.dataset.e);draw();});
@@ -1247,224 +1262,6 @@ function renderRep(){
   $('#close').onclick = saveSheet;
 }
 
-/* ================= RECIBIR PEDIDO (ticket contra lo que llegó) ================= */
-/* cada renglón: {cake, size, e: lo que dice el ticket, g: lo que llegó} */
-const openRec = () => recep.find(x=>x.status==='abierta');
-const recName = i => `${cakeById(i.cake).n} ${SIZES[i.size]}`;
-const recDiff = x => ({ falta:x.items.filter(i=>i.g<i.e), mas:x.items.filter(i=>i.g>i.e), bien:x.items.filter(i=>i.e && i.g===i.e) });
-const sumBy = (l,f) => l.reduce((s,i)=>s+f(i),0);
-const saveRec = () => { push('recep'); if (view==='rec') renderRec(); };
-const recOrder = (a,b) => SIZE_ORDER[a.size]-SIZE_ORDER[b.size] || cakeById(a.cake).n.localeCompare(cakeById(b.cake).n);
-function newRec(){ const x = {id:uid(), date:today(), at:new Date().toISOString(), by:myName(), status:'abierta', items:[]}; recep = [x, ...recep]; return x; }
-function addRecItem(x, cake, size, e, g){
-  const i = x.items.find(k=>k.cake===cake && k.size===size);
-  if (i){ i.e += e; i.g += g; } else x.items.push({cake, size, e, g});
-}
-function difHTML(x){
-  const d = recDiff(x);
-  return `<div class="dif">
-    ${d.falta.length ? `<div class="notice warn">❌ <b>Faltaron ${sumBy(d.falta,i=>i.e-i.g)}</b>${d.falta.map(i=>`<div>• ${i.e-i.g} × ${esc(recName(i))} <small>(ticket ${i.e}, llegaron ${i.g})</small></div>`).join('')}</div>` : ''}
-    ${d.mas.length ? `<div class="notice warn">➕ <b>Llegaron de más ${sumBy(d.mas,i=>i.g-i.e)}</b>${d.mas.map(i=>`<div>• ${i.g-i.e} × ${esc(recName(i))} <small>(ticket ${i.e}, llegaron ${i.g})</small></div>`).join('')}</div>` : ''}
-    ${!d.falta.length && !d.mas.length ? '<div class="notice ok">✅ Llegó todo completo</div>' : ''}</div>`;
-}
-function recText(x){
-  const d = recDiff(x);
-  return `🚚 *Pastelería Giandora — Pedido recibido*\n📅 ${fmtLong(x.date)}\n👤 Recibió: ${x.who||x.by}\n\nTicket: ${sumBy(x.items,i=>i.e)} · Llegaron: ${sumBy(x.items,i=>i.g)}`
-    + (d.falta.length ? `\n\n❌ *Faltó:*\n` + d.falta.map(i=>`• ${i.e-i.g} × ${recName(i)}`).join('\n') : '')
-    + (d.mas.length ? `\n\n➕ *Llegó de más:*\n` + d.mas.map(i=>`• ${i.g-i.e} × ${recName(i)}`).join('\n') : '')
-    + (!d.falta.length && !d.mas.length ? `\n\n✅ Todo completo` : '') + (x.note ? `\n\n📝 ${x.note}` : '');
-}
-function recCard(x){
-  const d = recDiff(x), n = d.falta.length + d.mas.length;
-  return `<div class="hist"><div class="top"><div><b>${fmtLong(x.date)}</b><div class="sub">${n ? `⚠️ ${n} diferencia${n>1?'s':''}` : '✅ Completo'} · llegaron ${sumBy(x.items,i=>i.g)} de ${sumBy(x.items,i=>i.e)} · recibió ${esc(x.who||x.by)}</div></div><span>▾</span></div>
-    <div class="body">${difHTML(x)}${x.note?`<div class="edited">📝 ${esc(x.note)}</div>`:''}
-      ${[...x.items].sort(recOrder).map(i=>`<div class="duo"><span>${esc(cakeById(i.cake).n)} ${sizePill(i.size)}</span><b>${i.g}/${i.e}</b></div>`).join('')}
-      <button class="btn sec" data-rshare="${x.id}">📤 Enviar reporte</button></div></div>`;
-}
-const camBtns = `<label class="btn" style="margin:0">📷 Tomar foto del ticket<input type="file" accept="image/*" capture="environment" data-ticket hidden></label>
-  <label class="btn sec" style="margin:0">🖼️ Elegir fotos de la galería<input type="file" accept="image/*" multiple data-ticket hidden></label>`;
-function bindTicket(root){ root.querySelectorAll('[data-ticket]').forEach(inp=>inp.onchange=()=>{ const f=[...inp.files]; inp.value=''; if(f.length) readTicket(f); }); }
-function renderRec(){
-  const x = openRec(), box = $('#v-rec');
-  if (!x){
-    const last = recep.filter(r=>r.status==='cerrada').slice(0,3);
-    box.innerHTML = `<div class="section-t" style="margin-top:4px">🚚 Recibir pedido</div>
-      <div class="desc muted" style="margin:0 4px 12px">Primero pasa lo que dice el ticket. Luego ve palomeando cada bizcocho conforme te lo entregan.</div>
-      <div class="muted" style="margin:0 4px 10px">📸 Si el ticket es largo, tómalo en varias fotos: no importa si se enciman, lo repetido se descarta.</div>
-      <div class="big3">${camBtns}<button class="btn sec" id="recMan">✍️ Anotar el ticket a mano</button></div>
-      ${last.length ? `<div class="section-t">Últimos pedidos</div>${last.map(recCard).join('')}` : ''}`;
-    bindTicket(box);
-    $('#recMan').onclick = ()=>pickSheet('Anotar el ticket', 'Toca cada bizcocho las veces que diga el ticket.', (c,z)=>{ addRecItem(openRec()||newRec(), c, z, 1, 0); saveRec(); }, 'e');
-    return;
-  }
-  const E = sumBy(x.items,i=>i.e), ok = sumBy(x.items,i=>Math.min(i.g,i.e)), G = sumBy(x.items,i=>i.g);
-  let html = `<div class="recp"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🚚 Llegaron ${G} de ${E}</span><span>${E?Math.round(ok/E*100):0}%</span></div>
-    <div class="bar"><i style="width:${E?ok/E*100:0}%"></i></div></div>
-    <div class="muted" style="margin:6px 4px 0">Toca <b>+</b> por cada pieza que te den, o <b>✓</b> si llegaron todas. Toca el nombre para corregir el ticket.</div>`;
-  for (const z of ['fam','med','ind']){
-    const l = x.items.filter(i=>i.size===z).sort(recOrder); if (!l.length) continue;
-    html += `<div class="szblk z-${z}"><div class="szh"><span>${SIZE_IC[z]} ${SIZES[z]}</span><b>${sumBy(l,i=>i.g)}/${sumBy(l,i=>i.e)}</b></div>` + l.map(i=>{ const n = x.items.indexOf(i), st = i.g>i.e ? 'mas' : i.e && i.g===i.e ? 'ok' : '';
-      return `<div class="rr ${st}" data-ri="${n}">${dotHTML(cakeById(i.cake),'',z)}
-        <div class="t" data-rx="edit">${esc(cakeById(i.cake).n)}<small>Ticket: ${i.e}${st==='ok'?' · completo':st==='mas'?` · ${i.g-i.e} de más`:i.g?` · faltan ${i.e-i.g}`:''}</small></div>
-        <div class="qty"><button data-rx="-1" aria-label="Quitar uno">−</button><b>${i.g}</b><button data-rx="1" aria-label="Llegó uno">+</button></div>
-        <button class="chk" data-rx="all" aria-label="Llegaron todos">✓</button></div>`; }).join('') + `</div>`;
-  }
-  html += `<div class="big3" style="margin-top:16px">
-      <button class="btn sec" id="recMas">➕ Llegó algo que no está en el ticket</button>
-      <button class="btn sec" id="recTk">✍️ Agregar renglón del ticket</button>
-      <label class="btn sec" style="margin:0">📷 Leer otra foto del ticket<input type="file" accept="image/*" capture="environment" data-ticket hidden></label>
-      <button class="btn" id="recEnd">Terminar revisión</button>
-      <button class="btn ghost" id="recDel">Descartar esta revisión</button></div>`;
-  box.innerHTML = html; bindTicket(box);
-  $('#recMas').onclick = ()=>pickSheet('Llegó de más', 'Toca lo que te dieron y no viene en el ticket.', (c,z)=>{ const o=openRec(); if(o){ addRecItem(o, c, z, 0, 1); saveRec(); } }, 'g');
-  $('#recTk').onclick = ()=>pickSheet('Agregar al ticket', 'Toca cada bizcocho las veces que diga el ticket.', (c,z)=>{ const o=openRec(); if(o){ addRecItem(o, c, z, 1, 0); saveRec(); } }, 'e');
-  $('#recEnd').onclick = ()=>endRec(x);
-  $('#recDel').onclick = ()=>{ if (!confirm('¿Descartar esta revisión? Se borra lo que llevan palomeado.')) return; recep = recep.filter(r=>r!==x); logAct('recep','Descartó una revisión de pedido'); saveRec(); };
-}
-$('#v-rec').addEventListener('click', e=>{
-  const h = e.target.closest('.hist .top'); if (h) return h.parentElement.classList.toggle('open');
-  const rs = e.target.closest('[data-rshare]'); if (rs) return shareText(recText(recep.find(z=>z.id===rs.dataset.rshare)));
-  const b = e.target.closest('[data-rx]'), x = openRec(); if (!b || !x) return;
-  const i = x.items[+b.closest('[data-ri]').dataset.ri], a = b.dataset.rx;
-  if (a==='edit') return editRecItem(x, i);
-  if (a==='all') i.g = i.g===i.e ? 0 : i.e; else i.g = Math.max(0, i.g + +a);
-  if (!i.e && !i.g) x.items = x.items.filter(k=>k!==i);
-  if (navigator.vibrate) navigator.vibrate(15);
-  saveRec();
-});
-function editRecItem(x, i){
-  const st = {e:i.e, size:i.size}, c = cakeById(i.cake);
-  openSheet(`<div id="rf"></div>`);
-  const draw = ()=>{
-    $('#rf').innerHTML = `<h2>${esc(c.n)}</h2><div class="lbl">Tamaño</div>${segHTML('size', c.s.map(z=>[z,SIZES[z]]), st.size)}
-      <div class="lbl">¿Cuántos dice el ticket?</div><div class="bigqty"><button data-e="-1">−</button><b>${st.e}</b><button data-e="1">+</button></div>
-      <button class="btn" id="rOk">Guardar</button><button class="btn danger" id="rDel">Quitar de la lista</button>`;
-    $('#rf').querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{ st.size=b.dataset.size; draw(); });
-    $('#rf').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ st.e=Math.max(0,st.e+ +b.dataset.e); draw(); });
-    $('#rOk').onclick = ()=>{ const g = i.g; x.items = x.items.filter(k=>k!==i); if (st.e||g) addRecItem(x, i.cake, st.size, st.e, g); closeSheet(); saveRec(); };
-    $('#rDel').onclick = ()=>{ x.items = x.items.filter(k=>k!==i); closeSheet(); saveRec(); };
-  }; draw();
-}
-/* elegir bizcochos por foto; f: qué número se muestra ('e' ticket, 'g' llegaron) o '' para elegir solo uno */
-let pickSize = 'ind';
-function pickSheet(title, desc, onPick, f){
-  let q = '';
-  openSheet(`<h2>${title}</h2><div class="desc">${desc}</div>
-    <div class="szf" id="pkZ" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"></div>
-    <div class="search" style="margin-bottom:10px"><span class="lens">🔍</span><input id="pkQ" type="text" autocomplete="off" placeholder="Buscar bizcocho…"></div>
-    <div class="pgrid" id="pkL" style="min-height:45vh;align-content:start"></div>${f?'<button class="btn" id="pkOk" style="position:sticky;bottom:0">Listo</button>':''}`);
-  const draw = ()=>{
-    $('#pkZ').innerHTML = ['ind','med','fam'].map(z=>`<button data-pz="${z}" class="z-${z} ${pickSize===z?'on':''}">${SIZE_IC[z]} ${SIZES[z]}</button>`).join('');
-    const w = norm(q).split(/\s+/).filter(Boolean), x = openRec();
-    const l = sortCommon([...custom.filter(c=>!c.hidden && seasonActive(c)), ...BASE_CAKES]).filter(c=>c.s.includes(pickSize) && w.every(p=>norm(c.n+' '+(ALIAS[c.id]||'')).includes(p)));
-    $('#pkL').innerHTML = l.map(c=>{ const i = f && x && x.items.find(k=>k.cake===c.id && k.size===pickSize), n = i ? i[f] : 0, im = imgOf(c,pickSize);
-      return `<button class="ptile z-${pickSize}" data-pc="${c.id}"><div class="im" style="background:${c.c}">${im?`<img src="${im}" alt="" loading="lazy">`:esc(initials(c.n))}</div><div class="n">${esc(c.n)}</div>${n?`<span class="cnt">${n}</span>`:''}</button>`; }).join('') || '<div class="empty" style="grid-column:1/-1">No hay con ese nombre en este tamaño.</div>';
-  };
-  $('#pkZ').onclick = e=>{ const b=e.target.closest('[data-pz]'); if(b){ pickSize=b.dataset.pz; draw(); } };
-  $('#pkQ').oninput = e=>{ q=e.target.value; draw(); };
-  $('#pkL').onclick = e=>{ const b=e.target.closest('[data-pc]'); if(!b) return; if (!f) closeSheet(); onPick(b.dataset.pc, pickSize); if (f){ if (navigator.vibrate) navigator.vibrate(15); draw(); } };
-  if (f) $('#pkOk').onclick = closeSheet;
-  draw();
-}
-/* nombres con los que cada bizcocho puede venir en el ticket: el de la app y los del Excel del supervisor */
-function ticketCatalog(){
-  return [...custom.filter(c=>!c.hidden), ...BASE_CAKES].map(c=>({id:c.id, sizes:c.s,
-    names:[...new Set([c.n, c.n.replace(/\(.*?\)/g,''), ...ExcelMap.ROWS.filter(r=>r[1]===c.id).map(r=>r[3])])]}));
-}
-/* acc: lo que ya se leyó en fotos anteriores del mismo ticket */
-async function readTicket(files, acc={items:[], sobras:[], fotos:0, rep:0}){
-  openSheet(`<h2>Leyendo el ticket…</h2><div class="desc" id="tkS">Preparando el lector…</div><div class="bar" style="margin:14px 0"><i id="tkB" style="width:2%"></i></div>
-    <div class="hint">La primera vez tarda más porque baja el lector. La foto no sale de este aparato.</div>`);
-  const bar = $('#tkB'), alive = () => $('#tkB')===bar;      // false si cerraron la hoja mientras leía
-  for (const [n,file] of files.entries()){
-    try{
-      const r = await Ticket.leer(file, ticketCatalog(), (p,t)=>{ if(alive()){ bar.style.width = (n+p)/files.length*100+'%'; $('#tkS').textContent = (files.length>1?`Foto ${n+1} de ${files.length} · `:'')+t; } });
-      acc.rep += Ticket.juntar(acc, r); acc.fotos++;
-    }catch(err){ console.error(err); toast('No se pudo leer una foto: '+(err.message||err)); }
-    if (!alive()) return;
-  }
-  if (acc.fotos) reviewTicket(acc); else closeSheet();
-}
-function reviewTicket(r){
-  const items = r.items, left = r.sobras;
-  /* si ya hay una revisión empezada, lo que ya está en la lista con la misma cantidad no se vuelve a pasar */
-  const inList = i => { const x = openRec(); return x && x.items.find(k=>k.cake===i.cake && k.size===i.size && k.e>0); };
-  for (const i of [...items]){ const k = inList(i); if (!k) continue;
-    if (k.e===i.qty || i.duda){ items.splice(items.indexOf(i),1); r.rep++; } else { i.duda = true; i.aviso = `En la lista ya está con ${k.e}; aquí leí ${i.qty}`; } }
-  const draw = ()=>{
-    const dud = items.filter(i=>i.duda).length;
-    openSheet(`<h2>Revisa lo que leí</h2>
-      <div class="desc">${items.length ? `Encontré <b>${items.length} bizcochos</b> (${sumBy(items,i=>i.qty)} piezas). Compáralo con la hoja y corrige lo que haga falta.` : r.rep ? 'Todo lo de esta foto ya estaba en la lista.' : 'No reconocí ningún bizcocho. Prueba con más luz y la hoja derecha, o anótalo a mano.'}</div>
-      ${r.rep ? `<div class="notice ok">📸 ${r.fotos} foto${r.fotos>1?'s':''} · descarté ${r.rep} renglon${r.rep>1?'es repetidos':' repetido'}</div>` : ''}
-      ${dud ? `<div class="notice warn">⚠️ ${dud} en amarillo: no estoy seguro, revísalos bien.</div>` : ''}
-      ${items.map((i,n)=>`<div class="ocr ${i.duda?'duda':''}" data-n="${n}"><div class="l"><div class="t"><button data-ox="cake" style="text-align:left;font-weight:800">${esc(cakeById(i.cake).n)} ✎</button></div>
-          <div class="qty"><button data-ox="-1">−</button><b>${i.qty}</b><button data-ox="1">+</button></div><button class="x0" data-ox="del" aria-label="Quitar">✕</button></div>
-        <div class="szf" style="grid-template-columns:repeat(3,1fr);margin-top:8px">${cakeById(i.cake).s.map(z=>`<button data-oz="${z}" class="z-${z} ${i.size===z?'on':''}">${SIZES[z]}</button>`).join('')}</div>
-        ${i.aviso?`<small style="color:#a06000;font-weight:700">⚠️ ${esc(i.aviso)}</small>`:''}${i.leido?`<small>En la hoja: “${esc(i.leido)}”</small>`:''}</div>`).join('')}
-      ${left.length ? `<div class="lbl">Renglones que no entendí</div>${left.map((t,n)=>`<div class="ocr"><div class="l"><div class="t" style="font-weight:500">“${esc(t)}”</div><button class="linkb" data-sob="${n}">Elegir</button><button class="x0" data-sdel="${n}" aria-label="Quitar">✕</button></div></div>`).join('')}` : ''}
-      <label class="btn sec">📷 ¿Ticket largo? Agregar otra foto<input type="file" accept="image/*" capture="environment" id="tkMore" hidden></label>
-      <button class="btn" id="tkOk" ${items.length?'':'disabled style="opacity:.4"'}>Pasar a la lista (${sumBy(items,i=>i.qty)})</button>
-      <button class="btn sec" id="cancelX">Cancelar</button>`);
-    const choose = done => pickSheet('¿Cuál es?', 'Elige el tamaño y luego el bizcocho.', (c,z)=>{ done(c,z); draw(); }, '');
-    sheet.querySelectorAll('.ocr[data-n]').forEach(el=>{ const i = items[+el.dataset.n], y = f=>()=>{ const t=sheet.scrollTop; f(); i.duda=false; i.aviso=''; draw(); sheet.scrollTop=t; };
-      el.querySelector('[data-ox="cake"]').onclick = ()=>{ pickSize = i.size; choose((c,z)=>{ i.cake=c; i.size=z; i.duda=false; }); };
-      el.querySelector('[data-ox="-1"]').onclick = y(()=>{ i.qty=Math.max(1,i.qty-1); }); el.querySelector('[data-ox="1"]').onclick = y(()=>{ i.qty++; });
-      el.querySelector('[data-ox="del"]').onclick = y(()=>items.splice(items.indexOf(i),1));
-      el.querySelectorAll('[data-oz]').forEach(b=>b.onclick=y(()=>{ i.size=b.dataset.oz; })); });
-    sheet.querySelectorAll('[data-sob]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.sob; choose((c,z)=>{ items.push({cake:c,size:z,qty:1,duda:false,leido:left[n]}); left.splice(n,1); }); });
-    sheet.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{ left.splice(+b.dataset.sdel,1); draw(); });
-    $('#cancelX').onclick = closeSheet;
-    $('#tkMore').onchange = e=>{ const f=[...e.target.files]; if (f.length) readTicket(f, r); };
-    $('#tkOk').onclick = ()=>{ if (!items.length) return; const x = openRec() || newRec(); items.forEach(i=>{ const k = inList(i); if (k) k.e = i.qty; else addRecItem(x, i.cake, i.size, i.qty, 0); }); closeSheet(); saveRec(); toast('Ticket listo. Ahora palomea lo que te den'); };
-  };
-  draw();
-}
-const people0 = () => team.filter(u=>u.active && !u.kind).map(u=>u.name).sort();
-function endRec(x){
-  if (!x.items.length) return toast('Todavía no hay bizcochos en la lista');
-  const shared = !!(Cloud.profile.kind || Cloud.profile.root), names = people0();
-  let who = shared ? '' : myName(), note = '';
-  openSheet(`<div id="re"></div>`);
-  const draw = ()=>{
-    $('#re').innerHTML = `<h2>Terminar revisión</h2><div class="desc">Ticket: <b>${sumBy(x.items,i=>i.e)}</b> · Llegaron: <b>${sumBy(x.items,i=>i.g)}</b></div>${difHTML(x)}
-      <div class="lbl">¿Quién recibió?</div>
-      ${names.length ? `<div class="chips">${names.map(n=>`<button data-w="${esc(n)}" class="${who===n?'on':''}">${esc(n)}</button>`).join('')}</div>` : `<input class="inp" id="reW" placeholder="Nombre" maxlength="20" value="${esc(who)}">`}
-      <div class="lbl">Nota (opcional)</div><textarea class="inp" id="reN" placeholder="Ej. El repartidor dijo que mañana trae lo que faltó">${esc(note)}</textarea>
-      <button class="btn" id="reOk">Terminar y guardar</button><button class="btn sec" id="cancelX">Seguir revisando</button>`;
-    $('#re').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ note=$('#reN').value; who=b.dataset.w; draw(); });
-    $('#cancelX').onclick = closeSheet;
-    $('#reOk').onclick = ()=>{
-      if ($('#reW')) who = $('#reW').value.trim();
-      if (!who) return toast('Elige quién recibió');
-      const d = recDiff(x);
-      Object.assign(x, {status:'cerrada', who, note:$('#reN').value.trim(), closedAt:new Date().toISOString()});
-      logAct('recep', `Recibió un pedido (${who}): llegaron ${sumBy(x.items,i=>i.g)} de ${sumBy(x.items,i=>i.e)}${d.falta.length?'. Faltó: '+d.falta.map(i=>`${i.e-i.g} ${recName(i)}`).join(', '):''}${d.mas.length?'. De más: '+d.mas.map(i=>`${i.g-i.e} ${recName(i)}`).join(', '):''}`);
-      saveRec(); stockRec(x);
-    };
-  }; draw();
-}
-/* después de recibir: pasarlos al inventario con su caducidad */
-function stockRec(x){
-  const l = x.items.filter(i=>i.g>0).sort(recOrder).map(i=>({...i, qty:i.g, exp:addDays(today(), cakeById(i.cake).v||5)}));
-  if (!l.length){ closeSheet(); return toast('Pedido guardado'); }
-  let loc = 'ref';
-  openSheet(`<div id="sk"></div>`);
-  const draw = ()=>{
-    $('#sk').innerHTML = `<h2>✅ Pedido guardado</h2><button class="btn sec" id="skS" style="margin-top:4px">📤 Enviar reporte del pedido</button>
-      <div class="lbl">¿Agregarlos al inventario?</div>
-      <div class="desc">Puse la caducidad contando desde hoy los días de vida de cada uno. <b>Revísala con la etiqueta.</b></div>
-      ${segHTML('loc', [['ref','❄️ Refrigerador'],['vit','🏪 Vitrina']], loc)}<div style="height:10px"></div>
-      ${l.map((i,n)=>`<div class="elot" data-i="${n}"><div class="t"><span>${i.qty} × ${esc(cakeById(i.cake).n)} ${sizePill(i.size)}</span></div>${cakeById(i.cake).v?'':'<div class="muted">⚠️ No sé cuántos días dura: pon la fecha de la etiqueta</div>'}<div style="margin-top:8px">${dateBox(i.exp,'e')}</div></div>`).join('')}
-      <button class="btn" id="skOk">Agregar ${sumBy(l,i=>i.qty)} a ${LOCS[loc]}</button><button class="btn ghost" id="skNo">No agregar, ya están contados</button>`;
-    $('#sk').querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{ loc=b.dataset.loc; draw(); });
-    $('#sk').querySelectorAll('.elot').forEach(c=>{ const i=l[+c.dataset.i], y=()=>{ const t=sheet.scrollTop; draw(); sheet.scrollTop=t; };
-      c.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ i.exp=addDays(i.exp,+b.dataset.e); y(); }); c.querySelector('[data-epick]').onchange=e=>{ if(e.target.value){ i.exp=e.target.value; y(); } }; });
-    $('#skS').onclick = ()=>shareText(recText(x)); $('#skNo').onclick = closeSheet;
-    $('#skOk').onclick = ()=>{ l.forEach(i=>addLot({cake:i.cake, size:i.size, loc, exp:i.exp, qty:i.qty, by:x.who}));
-      logAct('add', `Agregó del pedido recibido: ${l.map(i=>lotTxt({...i,loc},i.qty)).join('; ')}`); save(); closeSheet(); toast(`✅ ${sumBy(l,i=>i.qty)} agregados a ${LOCS[loc]}`); };
-  }; draw();
-}
-
 /* ================= EQUIPO (solo administradores) ================= */
 const KIND = {'':'Persona', tablet:'Tablet', pc:'PC del local'};
 const inviteURL = t => location.origin + location.pathname + (Cloud.emu ? '?emu=1' : '') + '#invita=' + t;
@@ -1513,10 +1310,10 @@ function memberForm(u){
         <div class="lbl">¿Para quién es?</div>${segHTML('kind', [['','👤 Persona'],['tablet','📱 Tablet'],['pc','🖥️ PC']], kind)}
         <div class="lbl">Nombre de usuario</div><input class="inp" id="tName" maxlength="20" autocapitalize="words" autocomplete="off" placeholder="Ej. Ana" value="${esc(nm)}">`}
       ${self ? '<div class="notice ok">Este es tu usuario. Otro administrador puede cambiar tus permisos.</div>' : `
-        ${kind ? `<div class="hint" style="margin-top:8px">${kind==='tablet' ? 'La tablet abre directo en Recibir pedido.' : 'La PC abre directo en Cierre, con el botón para copiar a la calculadora.'}</div>` : `
+        ${kind ? `<div class="hint" style="margin-top:8px">${kind==='tablet' ? 'La tablet abre directo en Agregar.' : 'La PC abre directo en Cierre, con el botón para copiar a la calculadora.'}</div>` : `
         <div class="lbl">Permisos</div>
         ${segHTML('role', [['equipo','Equipo'],['admin','Administrador']], role)}
-        <div class="hint" style="margin-top:6px">${role==='admin' ? 'Ve el Panel y puede agregar o desactivar usuarios.' : 'Cuenta, vende, mueve, recibe pedidos y guarda cierres. No ve el Panel.'}</div>`}
+        <div class="hint" style="margin-top:6px">${role==='admin' ? 'Ve el Panel y puede agregar o desactivar usuarios.' : 'Cuenta, vende, mueve y guarda cierres. No ve el Panel.'}</div>`}
         ${u && !u.active ? '' : `<button class="btn ${u?'sec':''}" id="tSave">${u ? '🔗 Link para poner contraseña nueva' : '🔗 Generar link'}</button>`}
         ${u ? `<button class="btn ${u.active?'danger':''}" id="tAct">${u.active ? '⛔ Desactivar usuario' : '✅ Volver a activar'}</button>` : ''}`}`;
     if (self) return;
@@ -1636,7 +1433,6 @@ function renderPanel(){
     <div class="chart">${hist.length ? `<table class="pt"><tr><th>Fecha</th><th>Guardó</th><th>Hora</th><th style="text-align:right">Total</th></tr>
       ${hist.slice(0,14).map(h=>`<tr><td>${fmt(h.date)}${(h.edits||[]).length?' <span class="edtag">EDITADO</span>':''}</td><td>${esc(h.by||'—')}</td><td>${h.at?hhmm(h.at):'—'}</td><td class="n">${sum(h.lots)}</td></tr>`).join('')}</table>` : '<div class="muted">Sin cierres.</div>'}</div>
 
-    ${(rl=>rl.length?`<div class="section-t">🚚 Pedidos con diferencias · últimos 30 días</div>${rl.map(recCard).join('')}`:'')(recep.filter(x=>x.status==='cerrada' && x.date>=since30 && x.items.some(i=>i.g!==i.e)))}
     <div class="section-t">Bitácora completa · últimos 30 días</div>
     ${Cloud.profile.root && logs.some(e=>e.at<TEST_END) ? '<button class="btn ghost" id="clean">🧹 Limpiar movimientos de prueba</button>' : ''}
     <div class="chips" style="margin-bottom:8px">${['',...people].map(n=>`<button data-who="${esc(n)}" class="${logWho===n?'on':''}">${esc(n||'Todos')}</button>`).join('')}</div>
@@ -1649,7 +1445,6 @@ function renderPanel(){
   document.querySelectorAll('[data-askok]').forEach(b=>b.onclick=async ()=>{ b.disabled = true; const u = team.find(x=>x.slug===b.dataset.askok && !x.replaced);
     try{ await resetFor(u); await Cloud.del('solicitudes', b.dataset.askok); }catch(err){ toast('No se pudo ('+(err.code||err.message)+')'); b.disabled = false; } });
   document.querySelectorAll('#v-pan .hist .top').forEach(t=>t.onclick=()=>t.parentElement.classList.toggle('open'));
-  document.querySelectorAll('#v-pan [data-rshare]').forEach(b=>b.onclick=()=>shareText(recText(recep.find(z=>z.id===b.dataset.rshare))));
   document.querySelectorAll('[data-member]').forEach(b=>b.onclick=()=>memberForm(team.find(u=>u.id===b.dataset.member)));
   document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ logWho=b.dataset.who; const y=scrollY; renderPanel(); scrollTo(0,y); });
 
@@ -1694,7 +1489,7 @@ function calcSheet(){
 
 /* ================= HISTORIAL ================= */
 let histTab = 'c';
-const tabs2 = () => `<div class="tabs2"><button data-ht="c" class="${histTab==='c'?'on':''}">🗂️ Cierres</button><button data-ht="m" class="${histTab==='m'?'on':''}">🕘 Movimientos</button><button data-ht="r" class="${histTab==='r'?'on':''}">🚚 Llegadas</button></div>`;
+const tabs2 = () => `<div class="tabs2"><button data-ht="c" class="${histTab==='c'?'on':''}">🗂️ Cierres</button><button data-ht="m" class="${histTab==='m'?'on':''}">🕘 Movimientos</button></div>`;
 function logList(list){
   if (!list.length) return '<div class="empty">Sin movimientos todavía.</div>';
   let html = '', day = '';
@@ -1706,7 +1501,6 @@ function logList(list){
   return html;
 }
 function renderHist(){
-  if (histTab==='r'){ const l = recep.filter(x=>x.status==='cerrada'); $('#v-his').innerHTML = tabs2() + (l.map(recCard).join('') || '<div class="empty"><div class="big">🚚</div><p><b>Sin pedidos recibidos</b></p><p>Toca <b>+</b> y luego <b>Recibir pedido</b>.</p></div>'); return; }
   if (histTab==='m'){ $('#v-his').innerHTML = tabs2() + `<div class="muted">Lo que se hizo hoy y ayer, con quién y a qué hora.</div>` + logList(logs.filter(e=>e.act!=='login'&&e.act!=='logout' || Cloud.isAdmin)); return; }
   if (!hist.length){ $('#v-his').innerHTML = tabs2() + `<div class="empty"><div class="big">🗂️</div><p><b>Sin cierres guardados</b></p><p>En la pestaña <b>Cierre</b> toca “Guardar cierre en historial” al final del día.</p></div>`; return; }
   $('#v-his').innerHTML = tabs2() + `<button class="btn" id="xlsAll" style="margin-top:0;margin-bottom:14px">📊 Exportar todo el historial a Excel</button>` +
@@ -1726,7 +1520,6 @@ function renderHist(){
 }
 $('#v-his').addEventListener('click', e=>{
   const tb = e.target.closest('[data-ht]'); if (tb){ histTab = tb.dataset.ht; renderHist(); return; }
-  const rs = e.target.closest('[data-rshare]'); if (rs) return shareText(recText(recep.find(z=>z.id===rs.dataset.rshare)));
   const x = e.target.closest('[data-hx]'), del = e.target.closest('[data-hdel]'), top = e.target.closest('.top');
   if (x){ const h=hist.find(z=>z.id===x.dataset.hx); exportXLSX(lotRows(h.date,h.lots,editNote(h)), `Giandora_${h.date}.xlsx`); }
   else if (del){ if(confirm('¿Borrar este cierre del historial?')){ const hd=hist.find(z=>z.id===del.dataset.hdel); if(hd) logAct('hdel', `Borró el cierre del ${ddmm(hd.date)}`); hist=hist.filter(z=>z.id!==del.dataset.hdel); save(); renderHist(); } }
@@ -1923,9 +1716,9 @@ window.addEventListener('cloud-auth', e=>{
     if (justIn){ justIn = false; logAct('login', Cloud.isAdmin ? 'Entró como administrador' : 'Entró a la app'); }
     if (view==='pan' && !Cloud.isAdmin) go('inv');
     startSync(); startPresence();
-    if (homeFor !== u.uid){ homeFor = u.uid; const k = Cloud.profile.kind; if (k==='tablet') go('rec'); if (k==='pc') go('rep'); } }
+    if (homeFor !== u.uid){ homeFor = u.uid; const k = Cloud.profile.kind; if (k==='tablet') go('add'); if (k==='pc') go('rep'); } }
   else { homeFor = ''; loginBox.classList.remove('hide'); closeSheet(); if (Cloud.message) $('#lgErr').textContent = Cloud.message;
-    clearInterval(presTimer); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; team=[]; recep=[]; invites=[]; asks=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
+    clearInterval(presTimer); lots=[]; hist=[]; custom=[]; logs=[]; online=[]; team=[]; invites=[]; asks=[]; renderPeople(); Object.keys(remote).forEach(k=>remote[k]=new Map()); if(view==='pan') go('inv'); else render(); }
   updateMe();
 });
 addEventListener('online', updateMe); addEventListener('offline', updateMe);
